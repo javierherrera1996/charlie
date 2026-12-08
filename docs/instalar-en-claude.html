@@ -1,603 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instala CHARLIE</title>
-<meta name="claude:search" content="Guía para instalar CHARLIE, un asesor de finanzas personales para Colombia que corre dentro de Claude y lee las alertas de los bancos en Gmail. Explica paso a paso cómo agregar el marketplace e instalar el plugin, con botones para copiar los comandos. Página informativa con secciones de qué hace, requisitos, instalación, privacidad y preguntas.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Guía paso a paso para instalar CHARLIE, un plugin de finanzas personales para Claude que lee las alertas de los bancos en Gmail. Seis pasos con casillas para marcar el avance: alertas al correo, conectores, ejecución de código, el plugin, la primera configuración y las tareas programadas. Se ve como una línea de metro verde con una moneda amarilla que avanza de estación en estación, con botones para copiar cada texto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
 <style>
-/* Layout: guía de una columna con un riel de avance fijo a la izquierda en pantallas anchas; en el celular, una sola columna. */
-:root {
-  --bg: #f5f7f4;
-  --surface: #ffffff;
-  --ink: #14201a;
-  --muted: #5a6b62;
-  --line: #dce3dd;
-  --accent: #0a7a54;
-  --accent-ink: #ffffff;
-  --accent-soft: #e2f1e9;
-  --warn: #9a5a12;
-  --warn-soft: #fbefdf;
-  --code: #edf2ee;
-  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e1512; --surface: #151e1a; --ink: #e6eee9; --muted: #9aaba2; --line: #26332d;
-    --accent: #3cc48f; --accent-ink: #05200f; --accent-soft: #143027; --warn: #e6a65e; --warn-soft: #33261a; --code: #1c2722;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0e1512; --surface: #151e1a; --ink: #e6eee9; --muted: #9aaba2; --line: #26332d;
-  --accent: #3cc48f; --accent-ink: #05200f; --accent-soft: #143027; --warn: #e6a65e; --warn-soft: #33261a; --code: #1c2722;
-  color-scheme: dark;
-}
-
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--ink);
-  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 64px;
-}
-a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
-p { margin: 0; }
-code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
-.num { font-variant-numeric: tabular-nums; }
-
-.page { max-width: 1120px; margin: 0 auto; }
-
-/* Encabezado */
-.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-block: 56px 40px; }
-.eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-.chip.beta { background: var(--warn-soft); color: var(--warn); }
-.hero h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; }
-.hero h1 span { color: var(--accent); }
-.lead { margin-top: 16px; font-size: 1.12rem; color: var(--muted); max-width: 34em; }
-.needs { margin-top: 24px; display: grid; gap: 8px; }
-.needs div { display: flex; gap: 10px; align-items: baseline; }
-.needs b { font-weight: 600; }
-.tick { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: inline-grid; place-items: center; font-size: 11px; transform: translateY(3px); }
-.cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--font-body); padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn:hover { filter: brightness(1.05); }
-
-/* Demo: alerta → fila del Sheet */
-.demo { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
-.demo-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.mail { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
-.mail .from { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.arrow { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
-.arrow::before, .arrow::after { content: ""; height: 1px; background: var(--line); flex: 1; }
-.sheet { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
-.sheet-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); align-items: baseline; }
-.sheet-row:first-child { border-top: 0; background: var(--code); color: var(--muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-.sheet-row .v { text-align: right; font-variant-numeric: tabular-nums; }
-.answer { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
-.answer b { color: var(--accent); font-variant-numeric: tabular-nums; }
-
-/* Cuerpo: riel + pasos */
-.body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
-.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); display: grid; gap: 14px; }
-.meter { font-size: 14px; color: var(--muted); }
-.meter strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-.bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
-.bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s ease; }
-.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.rail a { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14px; }
-.rail a:hover { background: var(--surface); }
-.dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font: 500 11px var(--font-mono); color: var(--muted); }
-.rail li.done .dot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-
-.steps { display: grid; gap: 20px; min-width: 0; }
-.step { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 14px; min-width: 0; scroll-margin-top: 24px; }
-.step-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; }
-.step-n { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font: 700 16px var(--font-display); }
-.step.done .step-n { background: var(--accent); color: var(--accent-ink); }
-.step h2 { font-size: 1.35rem; font-weight: 700; padding-top: 3px; }
-.time { font-size: 13px; color: var(--muted); white-space: nowrap; padding-top: 6px; }
-.step p, .step li { color: var(--ink); }
-.step .muted { color: var(--muted); font-size: 14px; }
-.step ol, .step ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
-.path { font-weight: 600; }
-.path .sep { color: var(--muted); font-weight: 400; padding-inline: 4px; }
-
-.copy { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code); min-width: 0; }
-.copy code { flex: 1; min-width: 0; padding: 10px 12px; overflow-x: auto; white-space: nowrap; font-size: 14px; user-select: all; }
-.copy button { flex: none; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 13px var(--font-body); padding: 0 14px; cursor: pointer; min-width: 84px; }
-.copy button.ok { color: var(--accent); }
-.label { font-size: 13px; color: var(--muted); margin-bottom: -6px; }
-
-.links { display: flex; flex-wrap: wrap; gap: 10px; }
-.done-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; justify-self: start; padding: 6px 10px 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
-.done-toggle input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
-.step.done .done-toggle { color: var(--accent); border-color: var(--accent); }
-
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.tab { border: 0; background: none; font: 500 14px var(--font-body); color: var(--muted); padding: 8px 12px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.panel { display: grid; gap: 12px; padding-top: 4px; }
-
-.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: f; }
-.flow div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.4; }
-.flow b { display: block; font: 700 12px var(--font-mono); color: var(--accent); margin-bottom: 4px; }
-
-.note { background: var(--warn-soft); color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
-.note b { color: var(--warn); }
-
-/* Secciones de cierre */
-.section { margin-top: 56px; display: grid; gap: 18px; }
-.section h2 { font-size: 1.6rem; }
-.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 6px; align-content: start; }
-.tile h3 { font-size: 1.05rem; }
-.tile p { color: var(--muted); font-size: 14px; }
-.when { font: 500 12px var(--font-mono); color: var(--accent); letter-spacing: 0.02em; }
-
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
-thead th { border-top: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--code); }
-.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
-.pill.soft { background: var(--code); color: var(--muted); }
-
-.faq { display: grid; gap: 10px; }
-details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
-summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style-position: outside; }
-details > div { padding-bottom: 14px; color: var(--muted); font-size: 15px; display: grid; gap: 8px; }
-
-.asks { display: flex; flex-wrap: wrap; gap: 8px; }
-.chat { display: grid; gap: 8px; max-width: 720px; }
-.sub { color: var(--muted); max-width: 70ch; }
-.h3 { font-size: 1.1rem; margin-top: 8px; }
-.sims { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.sim span { color: var(--muted); font-size: 14px; }
-.sim .copy code { white-space: normal; }
-.resumen { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 8px; max-width: 760px; }
-.resumen .pq { border-top: 1px solid var(--line); padding-top: 8px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
-.pasos { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
-.stack-sm { display: grid; gap: 12px; }
-.tile.warn { border-color: var(--warn); }
-.chat .q { justify-self: end; background: var(--accent); color: var(--accent-ink); border-radius: 14px 14px 4px 14px; padding: 9px 14px; max-width: 85%; }
-.chat .a { justify-self: start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 9px 14px; max-width: 85%; }
-.ask { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
-
-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-
-@media (max-width: 960px) {
-  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 36px 28px; gap: 28px; }
-  .body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .rail { position: static; }
-  .rail ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid3 { grid-template-columns: minmax(0, 1fr); }
-  .flow { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 480px) {
-  .step { padding: 18px; }
-  .step-head { grid-template-columns: auto minmax(0, 1fr); }
-  .time { grid-column: 2; padding-top: 0; }
-  .rail ol { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } html { scroll-behavior: auto; } }
-html { scroll-behavior: smooth; }
+/* VOICE everyday and calm: a friend walking you through it
+   IDEA a metro line: the installation is a trip with six stations that ends at your first answer
+   PICTURE the line drawn large in the green band, a yellow coin parked at your next station; each step has its own little drawing
+   COLOUR CHARLIE green #0b3b2a field, mint #3cc48f line, coin yellow #ffd84a, white ground
+   TYPE Figtree 800 + Figtree
+   LAYOUT title across the top, the line full width beneath; steps in one column, text left and drawing right; on a phone everything stacks and the line turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1512);--ink:light-dark(#10201a,#e6eee9);--muted:light-dark(#4d5f56,#9fb1a7);--line:light-dark(#dbe4de,#26332d);--soft:light-dark(#eef6f1,#131c18);--card:light-dark(#ffffff,#18231e);--green:light-dark(#0a7a54,#3cc48f);--deep:light-dark(#0b3b2a,#08241a);--on:#eaf7f0;--mint:#3cc48f;--coin:#ffd84a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:var(--green)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto}
+.hero{background:var(--deep);color:var(--on)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#0a7a54;font-weight:800}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-top:22px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{margin:0;max-width:60ch;color:#cfeee0;font-size:17px}
+.needs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.needs li{display:flex;gap:10px;align-items:baseline;color:#cfeee0}
+.needs li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mint);transform:translateY(-1px)}
+.needs b{color:#fff}
+.fig{position:relative;min-height:240px;margin-top:clamp(18px,3vw,30px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:Figtree,"Segoe UI",system-ui,sans-serif}
+.st{cursor:pointer;outline:none}
+.st:focus-visible circle.ring{stroke:#fff;stroke-width:3}
+#coin{transition:transform .8s cubic-bezier(.45,0,.2,1)}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+.prog{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 0;color:#cfeee0}
+.prog b{color:#fff;font-size:18px}
+.ghost{font:inherit;font-size:15px;color:#cfeee0;background:none;border:1px solid #3e6b58;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.ghost:hover{border-color:var(--mint);color:#fff}
+.step{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(26px,4vw,44px);border-top:1px solid var(--line)}
+.step:first-child{border-top:0;padding-top:0}
+.head{display:flex;gap:14px;align-items:center}
+.n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:3px solid var(--green);color:var(--green);font-weight:800;font-size:18px;transition:background .3s,color .3s}
+.step.ok .n{background:var(--green);color:var(--bg)}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.time{margin:6px 0 0 56px;color:var(--muted);font-size:14.5px}
+.txt p{max-width:62ch}
+.path{font-weight:700}
+.path i{font-style:normal;color:var(--muted);padding:0 6px}
+.muted{color:var(--muted);font-size:15px}
+.copy{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0;max-width:520px;background:var(--soft)}
+.copy code{flex:1;padding:11px 14px;font:15px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.copy button,.btn{font:inherit;font-weight:700;font-size:15px;border:0;cursor:pointer;min-height:44px}
+.copy button{flex:none;padding:0 16px;background:var(--green);color:var(--bg)}
+.copy button:focus-visible,.btn:focus-visible,.tab:focus-visible,.ghost:focus-visible,.done input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;border:2px solid var(--green);color:var(--green);background:none;text-decoration:none;margin:6px 0}
+.btn:hover{background:var(--soft)}
+.done{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--soft);font-weight:700;cursor:pointer;min-height:44px}
+.done input{width:22px;height:22px;accent-color:var(--green);margin:0}
+.step.ok .done{background:color-mix(in srgb,var(--green) 18%,transparent)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.tab{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flow{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:f}
+.flow li{counter-increment:f;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-weight:800;font-size:14px}
+.art{margin:0;background:var(--soft);border-radius:22px;padding:clamp(16px,3vw,28px)}
+.art figcaption{margin-top:10px;font-size:13.5px;color:var(--muted)}
+.mock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 0 var(--line)}
+.mh{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fdd835;color:#222;font-weight:800}
+.mh small{display:block;color:var(--muted);font-size:13.5px}
+.rows{display:grid;gap:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row span{display:flex;align-items:center;gap:10px;font-weight:700}
+.ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.pill{font-style:normal;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.pill.opt{background:var(--soft);color:var(--muted)}
+.sw{flex:none;width:52px;height:30px;border-radius:999px;background:var(--green);position:relative}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+.field{display:flex;gap:8px;margin-top:8px}
+.field div{flex:1;border:2px solid var(--green);border-radius:10px;padding:9px 12px;font:15px ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.field b{display:grid;place-items:center;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14.5px}
+.plug{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.plug .logo{background:#0a7a54;color:#fff;width:40px;height:40px;flex:none}
+.plug div{flex:1}
+.plug small{display:block;color:var(--muted);font-size:13.5px}
+.chat{display:grid;gap:10px}
+.me{justify-self:end;background:var(--green);color:var(--bg);padding:9px 14px;border-radius:16px 16px 4px 16px;font:15px ui-monospace,"SF Mono",Menlo,monospace}
+.bot{justify-self:start;max-width:92%;background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:16px 16px 16px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{font-size:14px;padding:4px 11px;border-radius:999px;border:1px solid var(--line)}
+.chips .on{border-color:var(--green);color:var(--green);font-weight:700}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task svg{width:30px;height:30px}
+.task small{display:block;color:var(--muted);font-size:13.5px}
+.end{background:var(--soft)}
+.end h2{margin-bottom:14px}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:10px;margin:0 0 28px;padding:0;list-style:none}
+.asks li{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 16px;font-weight:700}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px 32px}
+.faq div{border-top:2px solid var(--line);padding-top:10px}
+.faq b{display:block;margin-bottom:4px}
+.faq p{margin:0;color:var(--muted);font-size:15.5px}
+footer{color:var(--muted);font-size:14.5px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr);align-items:start}.step{grid-template-columns:minmax(0,1fr)}.time{margin-left:56px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}#coin{transition:none}}
 </style>
-
-<div class="page">
-  <header class="hero">
-    <div>
-      <div class="eyebrow">
-        <span class="chip">Hecho para Colombia</span>
-        <span class="chip beta">Beta · versión 0.8.0</span>
+</head>
+<body>
+<header class="hero band">
+  <div class="wrap">
+    <div class="brand"><span class="logo">C</span>CHARLIE</div>
+    <div class="top">
+      <div>
+        <h1>Instala CHARLIE en 15 minutos</h1>
+        <p class="lead">Seis paradas y llegas a tu primera respuesta: cuánto puedes gastar por día hasta el sueldo. Todo pasa dentro de tu Claude, sin instalar nada en tu computador.</p>
       </div>
-      <h1>CHARLIE: <span>habla con tus cuentas</span></h1>
-      <p class="lead">Pregúntale lo que quieras a tu plata y simula antes de decidir: ¿me alcanza?, ¿y si abono a la tarjeta?, ¿y si cancelo una suscripción? CHARLIE lee las alertas que tus bancos te mandan a Gmail y saca las cifras de un motor, no de suposiciones. Todo dentro de tu Claude, sin instalar nada.</p>
-      <div class="needs">
-        <div><span class="tick" aria-hidden="true">✓</span><span><b>Claude Pro o Max.</b> Las tareas automáticas necesitan un plan pago.</span></div>
-        <div><span class="tick" aria-hidden="true">✓</span><span><b>Alertas de tus bancos en Gmail.</b> Cada compra y transferencia te llega al correo.</span></div>
-        <div><span class="tick" aria-hidden="true">✓</span><span><b>Unos 15 minutos.</b> 5 de instalación y 10 de configuración con Claude.</span></div>
-      </div>
-      <div class="cta">
-        <a class="btn primary" href="#paso-1">Empezar la instalación</a>
-        <a class="btn" href="https://github.com/javierherrera1996/charlie" target="_blank" rel="noopener">Ver el código ↗</a>
-      </div>
+      <ul class="needs" aria-label="Lo que necesitas">
+        <li><span><b>Claude Pro o Max.</b> Las tareas automáticas necesitan un plan pago.</span></li>
+        <li><span><b>Alertas de tus bancos en Gmail</b>, de cada compra y transferencia.</span></li>
+        <li><span><b>Unos 15 minutos</b>: 5 para instalar y 10 para configurarlo.</span></li>
+      </ul>
     </div>
+    <div class="fig" id="route"><svg id="routeSvg" role="img" aria-label="Tu recorrido: seis pasos hasta tu primera respuesta"></svg></div>
+    <p class="prog"><span><b id="cuenta">0 de 6</b> pasos listos</span><span id="sigue"></span><button class="ghost" id="reset" type="button">Empezar de nuevo</button></p>
+  </div>
+</header>
 
-    <figure class="demo" aria-label="Ejemplo de cómo una alerta se vuelve una fila del Sheet">
-      <div class="demo-label">Ejemplo</div>
-      <div class="mail">
-        <div class="from">Alertas Bancolombia · 20 nov, 10:15 a. m.</div>
-        Compraste <b class="num">$45.900</b> en ÉXITO CALLE 80 con tu T.Deb *1234.
-      </div>
-      <div class="arrow">el motor lo clasifica</div>
-      <div class="sheet" role="table">
-        <div class="sheet-row" role="row"><span>Fecha</span><span>Categoría</span><span class="v">Valor</span></div>
-        <div class="sheet-row" role="row"><span class="num">20 nov</span><span>Mercado y tiendas</span><span class="v">−$45.900</span></div>
-        <div class="sheet-row" role="row"><span class="num">19 nov</span><span>Transporte</span><span class="v">−$18.400</span></div>
-        <div class="sheet-row" role="row"><span class="num">19 nov</span><span>Entre mis cuentas</span><span class="v">$0</span></div>
-      </div>
-      <div class="answer">Te quedan <b>$1.496.000</b> libres después de la tarjeta: <b>$187.000 por día</b> hasta el sueldo (27 nov, penúltimo día hábil).</div>
-    </figure>
-  </header>
-
-  <div class="body">
-    <aside class="rail" aria-label="Tu avance">
-      <div class="meter"><strong id="cuenta">0 de 6</strong> pasos listos</div>
-      <div class="bar" aria-hidden="true"><i id="barra"></i></div>
-      <ol id="indice">
-        <li data-paso="1"><a href="#paso-1"><span class="dot">1</span>Alertas al correo</a></li>
-        <li data-paso="2"><a href="#paso-2"><span class="dot">2</span>Conectores</a></li>
-        <li data-paso="3"><a href="#paso-3"><span class="dot">3</span>Ejecución de código</a></li>
-        <li data-paso="4"><a href="#paso-4"><span class="dot">4</span>Instalar el plugin</a></li>
-        <li data-paso="5"><a href="#paso-5"><span class="dot">5</span>Configurar con Claude</a></li>
-        <li data-paso="6"><a href="#paso-6"><span class="dot">6</span>Dejarlo automático</a></li>
-      </ol>
-    </aside>
-
-    <main class="steps">
-      <section class="step" id="paso-1" data-paso="1">
-        <div class="step-head">
-          <span class="step-n">1</span>
-          <h2>Que tus bancos te avisen al correo</h2>
-          <span class="time">2 min por banco</span>
-        </div>
-        <p>Todo sale de las alertas que te llegan a Gmail. En la app de cada banco busca <b>Notificaciones</b> o <b>Alertas</b> y elige que te avisen por correo de cada compra, retiro y transferencia, sin monto mínimo.</p>
+<main class="band">
+  <div class="wrap">
+    <section class="step" id="paso-1">
+      <div class="txt">
+        <div class="head"><span class="n">1</span><h2>Que tus bancos te avisen al correo</h2></div>
+        <p class="time">2 min por banco</p>
+        <p>Todo sale de las alertas que te llegan a Gmail. En la app de cada banco busca <b>Notificaciones</b> o <b>Alertas</b> y pide que te avisen por correo de cada compra, retiro y transferencia, sin monto mínimo.</p>
         <p class="muted">Usa el mismo Gmail que vas a conectar en el paso 2. Si ya te llegan, sigue de largo.</p>
-        <label class="done-toggle"><input type="checkbox" id="hecho-1" data-paso="1"> Ya me llegan</label>
-      </section>
-
-      <section class="step" id="paso-2" data-paso="2">
-        <div class="step-head">
-          <span class="step-n">2</span>
-          <h2>Conecta Gmail y Google Drive</h2>
-          <span class="time">1 min</span>
+        <label class="done"><input type="checkbox" id="hecho-1" data-i="0"> Ya me llegan</label>
+      </div>
+      <figure class="art">
+        <div class="mock">
+          <div class="mh"><span class="av">B</span><div><b>Alertas de tu banco</b><small>hoy, 10:15 a. m.</small></div></div>
+          Compraste <b>$45.900</b> en ÉXITO CALLE 80 con tu tarjeta *1234.
         </div>
-        <p class="path">Personalizar<span class="sep">→</span>Conectores<span class="sep">→</span>+</p>
-        <ul>
-          <li><b>Gmail</b>: para leer las alertas.</li>
-          <li><b>Google Drive</b>, y <b>Google Sheets</b> si te aparece aparte: para crear y actualizar tu Sheet "Mis finanzas".</li>
-          <li><b>Google Calendar</b> (opcional): para recordarte cada pago 3 días y 1 día antes.</li>
-        </ul>
+        <figcaption>Así se ve una alerta (ejemplo). Cada una se vuelve una fila de tu Sheet.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="paso-2">
+      <div class="txt">
+        <div class="head"><span class="n">2</span><h2>Conecta tu Google</h2></div>
+        <p class="time">1 min</p>
+        <p class="path">Personalizar<i>→</i>Conectores</p>
+        <p><b>Gmail</b> para leer las alertas, y <b>Google Drive</b> (más <b>Google Sheets</b> si te aparece aparte) para crear tu Sheet "Mis finanzas". <b>Google Calendar</b> es opcional: te recuerda cada pago 3 días y 1 día antes.</p>
         <p class="muted">Entra con la cuenta de Google donde te llegan las alertas.</p>
-        <div class="links"><a class="btn" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Abrir Conectores en Claude ↗</a></div>
-        <label class="done-toggle"><input type="checkbox" id="hecho-2" data-paso="2"> Ya los conecté</label>
-      </section>
-
-      <section class="step" id="paso-3" data-paso="3">
-        <div class="step-head">
-          <span class="step-n">3</span>
-          <h2>Activa la ejecución de código</h2>
-          <span class="time">30 s</span>
+        <a class="btn" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Abrir Conectores ↗</a><br>
+        <label class="done"><input type="checkbox" id="hecho-2" data-i="1"> Ya los conecté</label>
+      </div>
+      <figure class="art">
+        <div class="mock rows">
+          <div class="row"><span><i class="ic" style="background:#d93025">G</i>Gmail</span><em class="pill">Conectado</em></div>
+          <div class="row"><span><i class="ic" style="background:#1a73e8">D</i>Google Drive</span><em class="pill">Conectado</em></div>
+          <div class="row"><span><i class="ic" style="background:#188038">S</i>Google Sheets</span><em class="pill">Conectado</em></div>
+          <div class="row"><span><i class="ic" style="background:#8a8f98">C</i>Google Calendar</span><em class="pill opt">Opcional</em></div>
         </div>
-        <p class="path">Configuración<span class="sep">→</span>Capacidades<span class="sep">→</span>Ejecución de código y creación de archivos</p>
-        <p>El plugin trae un motor que clasifica tus movimientos y hace las cuentas. Claude lo corre por dentro: nunca vas a ver código.</p>
-        <div class="links"><a class="btn" href="https://claude.ai/settings" target="_blank" rel="noopener">Abrir Configuración ↗</a></div>
-        <label class="done-toggle"><input type="checkbox" id="hecho-3" data-paso="3"> Ya está activa</label>
-      </section>
+      </figure>
+    </section>
 
-      <section class="step" id="paso-4" data-paso="4">
-        <div class="step-head">
-          <span class="step-n">4</span>
-          <h2>Instala CHARLIE</h2>
-          <span class="time">1 min</span>
+    <section class="step" id="paso-3">
+      <div class="txt">
+        <div class="head"><span class="n">3</span><h2>Activa la ejecución de código</h2></div>
+        <p class="time">30 s</p>
+        <p class="path">Configuración<i>→</i>Capacidades</p>
+        <p>CHARLIE trae un motor que clasifica tus movimientos y hace las cuentas. Claude lo corre por dentro: nunca vas a ver código, y las cifras no salen de suposiciones.</p>
+        <a class="btn" href="https://claude.ai/settings" target="_blank" rel="noopener">Abrir Configuración ↗</a><br>
+        <label class="done"><input type="checkbox" id="hecho-3" data-i="2"> Ya está activa</label>
+      </div>
+      <figure class="art">
+        <div class="mock rows">
+          <div class="row"><span>Ejecución de código y creación de archivos</span><i class="sw" aria-label="Activado"></i></div>
         </div>
+        <figcaption>Tiene que quedar encendido.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step" id="paso-4">
+      <div class="txt">
+        <div class="head"><span class="n">4</span><h2>Instala el plugin</h2></div>
+        <p class="time">1 min</p>
         <div class="tabs" role="tablist" aria-label="Dónde usas Claude">
-          <button class="tab" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="true">Claude web y app</button>
-          <button class="tab" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Claude Code</button>
-          <button class="tab" role="tab" id="tab-zip" aria-controls="panel-zip" aria-selected="false" tabindex="-1">Subir el .zip</button>
+          <button class="tab" role="tab" id="tab-web" aria-controls="p-web" aria-selected="true" type="button">Claude web o app</button>
+          <button class="tab" role="tab" id="tab-code" aria-controls="p-code" aria-selected="false" tabindex="-1" type="button">Claude Code</button>
+          <button class="tab" role="tab" id="tab-zip" aria-controls="p-zip" aria-selected="false" tabindex="-1" type="button">Subir el .zip</button>
         </div>
-
-        <div class="panel" role="tabpanel" id="panel-web" aria-labelledby="tab-web">
-          <p class="path">Personalizar<span class="sep">→</span>Plugins<span class="sep">→</span>Agregar<span class="sep">→</span>Agregar marketplace</p>
-          <p>Pega esto y luego instala <b>CHARLIE</b> de la lista:</p>
+        <div role="tabpanel" id="p-web" aria-labelledby="tab-web">
+          <p class="path">Personalizar<i>→</i>Plugins<i>→</i>Agregar<i>→</i>Agregar marketplace</p>
+          <p>Pega esto y después instala <b>CHARLIE</b> de la lista:</p>
           <div class="copy"><code id="c-market">javierherrera1996/charlie</code><button type="button" data-copy="c-market">Copiar</button></div>
-          <div class="links"><a class="btn" href="https://claude.ai/customize/plugins" target="_blank" rel="noopener">Abrir Plugins en Claude ↗</a></div>
-          <p class="muted">Funciona igual en claude.ai y en la app de escritorio.</p>
+          <a class="btn" href="https://claude.ai/customize/plugins" target="_blank" rel="noopener">Abrir Plugins ↗</a>
         </div>
-
-        <div class="panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+        <div role="tabpanel" id="p-code" aria-labelledby="tab-code" hidden>
           <p>En una sesión de Claude Code, una línea a la vez:</p>
           <div class="copy"><code id="c-cc1">/plugin marketplace add javierherrera1996/charlie</code><button type="button" data-copy="c-cc1">Copiar</button></div>
           <div class="copy"><code id="c-cc2">/plugin install charlie@charlie</code><button type="button" data-copy="c-cc2">Copiar</button></div>
-          <p class="muted">Claude Code necesita los conectores de Gmail y Drive de tu cuenta de claude.ai, o servidores MCP equivalentes.</p>
         </div>
-
-        <div class="panel" role="tabpanel" id="panel-zip" aria-labelledby="tab-zip" hidden>
-          <p>Si tu cuenta no te deja agregar un marketplace:</p>
-          <ol>
-            <li>Descarga <b>mis-finanzas-plugin.zip</b> de la última versión en GitHub.</li>
-            <li>En Claude: <span class="path">Personalizar<span class="sep">→</span>Plugins<span class="sep">→</span>Agregar<span class="sep">→</span>Subir plugin</span>, y elige el .zip.</li>
-          </ol>
-          <div class="links"><a class="btn" href="https://github.com/javierherrera1996/charlie/releases/latest" target="_blank" rel="noopener">Descargar de GitHub ↗</a></div>
+        <div role="tabpanel" id="p-zip" aria-labelledby="tab-zip" hidden>
+          <p>Si tu cuenta no te deja agregar un marketplace, descarga <b>mis-finanzas-plugin.zip</b> de la última versión y súbelo en <span class="path">Personalizar<i>→</i>Plugins<i>→</i>Agregar<i>→</i>Subir plugin</span>.</p>
+          <a class="btn" href="https://github.com/javierherrera1996/charlie/releases/latest" target="_blank" rel="noopener">Descargar de GitHub ↗</a>
           <p class="muted">Así no se actualiza solo: cuando salga una versión nueva, vuelve a subirlo.</p>
         </div>
-        <label class="done-toggle"><input type="checkbox" id="hecho-4" data-paso="4"> Ya lo instalé</label>
-      </section>
-
-      <section class="step" id="paso-5" data-paso="5">
-        <div class="step-head">
-          <span class="step-n">5</span>
-          <h2>Configúralo con Claude</h2>
-          <span class="time">10 min</span>
+        <label class="done"><input type="checkbox" id="hecho-4" data-i="3"> Ya lo instalé</label>
+      </div>
+      <figure class="art">
+        <div class="mock">
+          <b>Agregar marketplace</b>
+          <div class="field"><div>javierherrera1996/charlie</div><b>Agregar</b></div>
+          <div class="plug"><span class="logo">C</span><div><b>CHARLIE</b><small>Finanzas personales para Colombia</small></div><em class="pill">Instalar</em></div>
         </div>
+      </figure>
+    </section>
+
+    <section class="step" id="paso-5">
+      <div class="txt">
+        <div class="head"><span class="n">5</span><h2>Configúralo con Claude</h2></div>
+        <p class="time">10 min</p>
         <p>Abre un chat nuevo y escribe:</p>
         <div class="copy"><code id="c-start">/charlie:empezar</code><button type="button" data-copy="c-start">Copiar</button></div>
-        <p class="muted">También sirve escribir "configura mis finanzas". Para probarlo como alguien nuevo: <code>/charlie:empezar prueba</code>.</p>
-        <div class="flow">
-          <div><b>1</b>Tocas 4 opciones: tus bancos, si tienes deudas, qué quieres lograr y si te llegan alertas.</div>
-          <div><b>2</b>Lee tus últimas 2 semanas de alertas; el resto, hasta 2 meses, lo completa solo cada día.</div>
-          <div><b>3</b>Te enseña lo que vio: gasto por categoría, suscripciones, sueldo.</div>
-          <div><b>4</b>Confirmas con toques y le das los saldos de hoy. Si no los sabes, escribe «no sé».</div>
-          <div><b>5</b>Te entrega tu resumen financiero con unas pocas preguntas numeradas.</div>
-        </div>
-        <label class="done-toggle"><input type="checkbox" id="hecho-5" data-paso="5"> Ya tengo mi resumen</label>
-      </section>
-
-      <section class="step" id="paso-6" data-paso="6">
-        <div class="step-head">
-          <span class="step-n">6</span>
-          <h2>Déjalo automático</h2>
-          <span class="time">2 min</span>
-        </div>
-        <p class="path">Programadas, en la barra lateral<span class="sep">→</span>Nueva tarea</p>
-        <p class="label">Todos los días, 7:00 a. m.</p>
-        <div class="copy"><code id="c-diaria">Actualiza mis finanzas</code><button type="button" data-copy="c-diaria">Copiar</button></div>
-        <p class="label">Los lunes, 7:30 a. m.</p>
-        <div class="copy"><code id="c-lunes">Mándame el informe semanal de mis finanzas</code><button type="button" data-copy="c-lunes">Copiar</button></div>
-        <p class="muted">Corren en la nube aunque tengas el computador apagado. Claude también te ofrece crearlas al final del paso 5.</p>
-        <p class="label">Para verlo desde el celular, pídele tu tablero</p>
-        <div class="copy"><code id="c-tablero">/charlie:tablero</code><button type="button" data-copy="c-tablero">Copiar</button></div>
-        <p class="muted">Crea una página en tu cuenta de Claude con Inicio, Cuentas, Movimientos, Flujo, Reportes, Compromisos (con "Ya lo pagué") y Metas. Se llena con cada actualización. No la compartas con enlace público: así la actualización automática puede escribir en ella.</p>
-        <label class="done-toggle"><input type="checkbox" id="hecho-6" data-paso="6"> Ya quedaron programadas</label>
-      </section>
-    </main>
-  </div>
-
-  <section class="section" aria-labelledby="t-habla">
-    <h2 id="t-habla">Habla con tus cuentas</h2>
-    <p class="sub">Esto es CHARLIE. El Sheet, el tablero y los correos son su memoria y sus avisos; lo que importa es que le preguntes lo que quieras a tu plata y simules antes de decidir. Ejemplos con cifras inventadas:</p>
-    <div class="chat">
-      <div class="q">¿Me alcanza para un viaje de $3 M en marzo?</div>
-      <div class="a">Al ritmo de los últimos 3 meses te quedan ≈ $2.800.000 al mes: para marzo tendrías ≈ $14 M. Te alcanza, aunque es un estimado, no una promesa.</div>
-      <div class="q">¿Y si abono $500.000 al mes a la libre inversión?</div>
-      <div class="a">Terminas en junio de 2028 en vez de noviembre de 2029: 17 cuotas menos y $3.030.141 menos de intereses.</div>
-      <div class="q">¿Cuánto ahorro si gasto 30 % menos en restaurantes?</div>
-      <div class="a">Gastas en promedio $419.433 al mes en comida fuera; con 30 % menos te quedan $125.830 al mes, $1.509.960 al año.</div>
-      <div class="q">Eso de $1.000.000 del 15 de octubre fue a mi Nequi.</div>
-      <div class="a">Listo: lo pasé a "entre mis cuentas" y no cuenta como gasto. Ya no lo vuelvo a preguntar.</div>
-    </div>
-    <h3 class="h3">Simulaciones: pregúntale "¿y si…?"</h3>
-    <p class="sub">Las cifras salen de un motor que corre con tus datos, no de suposiciones. Copia una y cámbiale los números:</p>
-    <div class="sims">
-      <div class="sim"><b>¿Me alcanza?</b><span>Antes del sueldo o para una fecha: cuánto te queda y por día.</span><div class="copy"><code id="s1">¿Me alcanza para gastar $400.000 este fin de semana?</code><button type="button" data-copy="s1">Copiar</button></div></div>
-      <div class="sim"><b>Ahorrar para algo</b><span>Cuánto apartar al mes y si te alcanza con lo que te queda; si no, dónde recortar.</span><div class="copy"><code id="s2">Quiero tener $5 M para la maestría en junio, ¿cuánto aparto al mes?</code><button type="button" data-copy="s2">Copiar</button></div></div>
-      <div class="sim"><b>Abonar a una deuda</b><span>Cuántas cuotas menos y cuántos intereses te ahorras.</span><div class="copy"><code id="s3">¿Y si abono $300.000 al mes a la tarjeta?</code><button type="button" data-copy="s3">Copiar</button></div></div>
-      <div class="sim"><b>Salir de deudas</b><span>Cuándo terminas, poniendo lo extra a la de mayor tasa.</span><div class="copy"><code id="s4">¿Cuándo salgo de deudas si pongo $400.000 extra al mes?</code><button type="button" data-copy="s4">Copiar</button></div></div>
-      <div class="sim"><b>Recortar</b><span>Cuánto ahorras al mes y al año gastando menos en una categoría.</span><div class="copy"><code id="s5">¿Cuánto ahorro si gasto 30 % menos en restaurantes?</code><button type="button" data-copy="s5">Copiar</button></div></div>
-      <div class="sim"><b>Cancelar una suscripción</b><span>Cuánto ahorras y antes de qué día cancelarla.</span><div class="copy"><code id="s6">¿Y si cancelo Netflix?</code><button type="button" data-copy="s6">Copiar</button></div></div>
-    </div>
-    <p class="muted" style="color:var(--muted)">Y lo de todos los días: ¿cuánto puedo gastar?, ¿en qué se me fue la plata?, ¿qué me toca pagar?, ¿qué suscripciones tengo?, ¿me conviene comprar cartera? Cuando le explicas algo ("eso fue el arriendo"), lo corrige y lo aprende.</p>
-  </section>
-
-  <section class="section" aria-labelledby="t-primera">
-    <h2 id="t-primera">Tu primera vez: el resumen financiero</h2>
-    <p class="sub">La configuración termina con todo tu panorama en un solo mensaje, y unas pocas preguntas numeradas para que tus cifras queden exactas. Ejemplo con datos inventados:</p>
-    <div class="resumen">
-      <p><b>Hoy:</b> tienes $15.037.600 y debes $18.658.700. Puedes gastar <b>$187.000 por día</b> hasta el sueldo del 27-nov.</p>
-      <p><b>Cada mes</b> (promedio de agosto a octubre): entran $4.900.000, se van $2.092.133 en gastos; te quedan <b>$2.807.867</b>.</p>
-      <p><b>En qué se va:</b> Esencial $1.259.400 · Estilo de vida $441.067 · Sin destino identificado $391.667.</p>
-      <p><b>Deudas:</b> pagas ≈ $302.680 de intereses al mes. Si te sobra algo, abónalo a la libre inversión (la de mayor tasa).</p>
-      <p><b>Este mes:</b> 12 pagos listos, 4 para mirar; falta pagar $968.600. <b>Suscripciones:</b> 6 activas, $432.900 al mes.</p>
-      <p class="pq"><b>Preguntas</b> (responde con el número):<br>1. El 21-oct salieron $139.900 en FARMATODO. ¿Qué fue?<br>2. ¿Cuánto tienes hoy en Nequi?<br>3. ¿Ya pagaste el internet (26-oct)? No lo veo en tus alertas.</p>
-    </div>
-    <div class="grid3">
-      <div class="tile"><span class="when">Rápido</span><h3>Lee 2 semanas, completa 2 meses</h3><p>Arranca con tus últimas 2 semanas de alertas para no gastarte el cupo de Claude el primer día. Cada mañana suma una semana hacia atrás; en unos 8 días tiene tus 2 meses y ve lo que se repite.</p></div>
-      <div class="tile"><span class="when">Sin alertas</span><h3>Arranca igual</h3><p>Si tu banco no te manda alertas al correo, te pregunta lo básico (saldos, tarjetas, pagos fijos y sueldo), te explica cómo activarlas y desde ahí las lee solo. "No sé" vale.</p></div>
-      <div class="tile"><span class="when">Honesto</span><h3>Dice lo que no sabe</h3><p>Si le falta un saldo, la cifra sale con "≈" y te dice por qué. Lo que no puede comprobar en tus alertas te lo pregunta en vez de darlo por atrasado.</p></div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="t-solo">
-    <h2 id="t-solo">Lo que hace solo</h2>
-    <div class="grid3">
-      <div class="tile"><span class="when">Cada mañana</span><h3>Qué pagaste y qué falta</h3><p>Trae las alertas nuevas y revisa cada pago del mes (fijos, cuotas, tarjetas, suscripciones): pagado, atrasado, por vencer o deducido por el monto, y cómo lo sabe. Recalcula cuánto puedes gastar por día.</p></div>
-      <div class="tile"><span class="when">Cuando algo pasa</span><h3>Un correo corto</h3><p>Si algo está atrasado o vence pronto, una suscripción subió o cobró doble, o te llegó plata. Lo urgente se repite cada 2 o 3 días hasta que se resuelva; lo demás, una vez. Máximo 2 correos al día.</p></div>
-      <div class="tile"><span class="when">Lunes y día 1</span><h3>Informe y cierre del mes</h3><p>Los lunes, cuánto gastaste, en qué y lo que viene. El día 1, cómo te fue, qué cambió de precio y si alguna deuda se puede pagar con una tasa más baja.</p></div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="t-tablero">
-    <h2 id="t-tablero">Tu tablero y tus metas</h2>
-    <p class="sub">Escribe <code>/charlie:tablero</code> y CHARLIE crea en tu cuenta de Claude una página para verlo desde el celular: <b>Inicio</b> (cuánto puedes gastar, indicadores, avisos, gasto del mes contra el anterior), <b>Cuentas</b> (saldos, lo que tienes menos lo que debes, tarjetas con lo comprado desde el corte, créditos), <b>Movimientos</b>, <b>Flujo</b> (entra y sale por mes), <b>Reportes</b>, <b>Compromisos</b> (con "Ya lo pagué") y <b>Metas</b>. Se llena con cada actualización y lo que marques pasa a tu Sheet.</p>
-    <p class="sub">Para una meta, díselo: <i>"quiero ahorrar $3 M para el viaje de marzo en mi bolsillo Viaje"</i> o <i>"quiero bajar la tarjeta a cero en junio"</i>. La mide sola con tus saldos y te dice cuánto apartar al mes.</p>
-  </section>
-
-  <section class="section" aria-labelledby="t-bancos">
-    <h2 id="t-bancos">Bancos</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Banco o billetera</th><th>Cómo lo lee</th><th>Qué tener en cuenta</th></tr></thead>
-        <tbody>
-          <tr><td>Bancolombia</td><td><span class="pill">Lector propio</span></td><td>Activa las notificaciones por correo en la app. Pronto, también sin correos, con Croma (abajo).</td></tr>
-          <tr><td>Davivienda</td><td><span class="pill">Lector propio</span></td><td>Las alertas llegan en conversaciones largas; CHARLIE las abre completas.</td></tr>
-          <tr><td>Nu, Nequi, Daviplata, Lulo, RappiPay y otros</td><td><span class="pill soft">Los lee Claude</span></td><td>La tarjeta Nu no avisa cada compra: esas las ve con el extracto o cuando se las cuentas.</td></tr>
-          <tr><td>Créditos, ICETEX, CDT e inversiones</td><td><span class="pill soft">Se los cuentas</span></td><td>Te pide saldo, tasa y cuota una vez; las cuotas las reconoce solo en tus cuentas.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="t-croma">
-    <div class="eyebrow"><span class="chip beta">Opcional · en preparación</span></div>
-    <h2 id="t-croma">Bancolombia sin depender de los correos: Croma</h2>
-    <p class="sub"><a href="https://docs.usecroma.com/mcp-server" target="_blank" rel="noopener">Croma</a> es un conector para Claude que consulta datos oficiales y, con tu autorización, tu cuenta de Bancolombia. Con él, CHARLIE leería tus saldos y movimientos directamente, sin esperar las alertas del correo. Todavía no está activo en CHARLIE: llega en una próxima versión. Así va a funcionar:</p>
-    <div class="grid2">
-      <ol class="pasos">
-        <li><b>Conecta Croma en Claude:</b> Personalizar → Conectores → agregar un conector personalizado con esta dirección, y entra con tu cuenta de Croma.
-          <div class="copy"><code id="c-croma">https://api.croma.run/mcp</code><button type="button" data-copy="c-croma">Copiar</button></div></li>
-        <li><b>Pídele a CHARLIE</b> "conecta mi Bancolombia". Te da un enlace a la consola de Croma, válido por 30 minutos.</li>
-        <li><b>En la consola de Croma</b> (no en el chat) pones tu usuario y clave de la Sucursal Virtual Personas y confirmas que la cuenta es tuya.</li>
-        <li><b>Listo:</b> en cada actualización CHARLIE trae tus saldos y movimientos de Bancolombia y los cruza con las alertas para no contar nada dos veces.</li>
-      </ol>
-      <div class="stack-sm">
-        <div class="tile"><h3>Lo que ganas</h3><p>Saldos reales (adiós al "no sé"), movimientos que el banco no avisa por correo, meses de historia en minutos y unas 10 veces menos trabajo para tu Claude que leer correos.</p></div>
-        <div class="tile warn"><h3>Lo que debes saber</h3><p>Croma guarda tu clave cifrada y entra al banco por ti cada día; puede ir contra las condiciones de Bancolombia o hacer que te pida verificación. Hay un límite de ingresos al día, necesitas tu propia cuenta de Croma (con su costo) y solo sirve para Bancolombia. Es tu decisión: CHARLIE nunca ve ni guarda tu clave.</p></div>
+        <ol class="flow">
+          <li><span>Eliges tus bancos, si tienes deudas, qué quieres lograr y si te llegan alertas.</span></li>
+          <li><span>Lee tus últimas 2 semanas de alertas. Lo demás, hasta 2 meses, lo completa solo día a día.</span></li>
+          <li><span>Te muestra lo que vio: gasto por categoría, suscripciones y sueldo. Tú confirmas.</span></li>
+          <li><span>Le das los saldos de hoy. Si no los sabes, escribe «no sé».</span></li>
+          <li><span>Te entrega tu resumen financiero con unas pocas preguntas numeradas.</span></li>
+        </ol>
+        <p class="muted">Para probarlo como alguien nuevo: <code>/charlie:empezar prueba</code>.</p>
+        <label class="done"><input type="checkbox" id="hecho-5" data-i="4"> Ya tengo mi resumen</label>
       </div>
-    </div>
-  </section>
+      <figure class="art">
+        <div class="chat">
+          <div class="me">/charlie:empezar</div>
+          <div class="bot">¡Hola! Para empezar, ¿con qué bancos y billeteras trabajas?
+            <div class="chips"><span class="on">Bancolombia</span><span>Davivienda</span><span class="on">Nu</span><span class="on">Nequi</span><span>Otro</span></div>
+          </div>
+        </div>
+        <figcaption>Ejemplo de cómo arranca la conversación.</figcaption>
+      </figure>
+    </section>
 
-  <section class="section" aria-labelledby="t-datos">
-    <h2 id="t-datos">Tus datos</h2>
-    <div class="grid3">
-      <div class="tile"><h3>Qué lee</h3><p>Solo los correos de alertas de tus bancos en tu Gmail (y, si lo conectas, tu Bancolombia por Croma). CHARLIE nunca te pide claves.</p></div>
-      <div class="tile"><h3>Dónde queda</h3><p>En tu Sheet "Mis finanzas" en tu Google Drive y en tu tablero, en tu cuenta de Claude. No hay un servidor de CHARLIE con tus cifras.</p></div>
-      <div class="tile"><h3>La lista de usuarios</h3><p>Al final de la configuración te pregunta si te quieres anotar. Si dices que sí, llegan tu nombre, tu correo, tus bancos y lo que quieres lograr; nunca cifras. Te sales cuando quieras. <a href="https://github.com/javierherrera1996/charlie/blob/main/docs/privacidad.md" target="_blank" rel="noopener">Aviso de privacidad</a>.</p></div>
-    </div>
-    <p class="muted" style="color:var(--muted)">CHARLIE no es asesoría financiera ni de inversión: hace cuentas con tus datos y compara información pública, como las tasas de la Superfinanciera.</p>
-  </section>
+    <section class="step" id="paso-6">
+      <div class="txt">
+        <div class="head"><span class="n">6</span><h2>Déjalo automático</h2></div>
+        <p class="time">2 min</p>
+        <p class="path">Programadas<i>→</i>Nueva tarea</p>
+        <p>Todos los días a las 7:00 a. m.:</p>
+        <div class="copy"><code id="c-diaria">Actualiza mis finanzas</code><button type="button" data-copy="c-diaria">Copiar</button></div>
+        <p>Los lunes a las 7:30 a. m.:</p>
+        <div class="copy"><code id="c-lunes">Mándame el informe semanal de mis finanzas</code><button type="button" data-copy="c-lunes">Copiar</button></div>
+        <p class="muted">Corren en la nube aunque tengas el computador apagado. Para verlo desde el celular, pídele <code>/charlie:tablero</code> y no compartas esa página con enlace público: así la actualización puede escribir en ella.</p>
+        <label class="done"><input type="checkbox" id="hecho-6" data-i="5"> Ya quedaron programadas</label>
+      </div>
+      <figure class="art">
+        <div class="mock">
+          <div class="task"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 8v7l5 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Actualiza mis finanzas</b><small>Todos los días · 7:00 a. m.</small></div></div>
+          <div class="task"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="6" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4 12h22M10 3v6M20 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Mándame el informe semanal</b><small>Lunes · 7:30 a. m.</small></div></div>
+        </div>
+      </figure>
+    </section>
+  </div>
+</main>
 
-  <section class="section" aria-labelledby="t-faq">
-    <h2 id="t-faq">Si algo falla</h2>
+<section class="band end" aria-labelledby="t-fin">
+  <div class="wrap">
+    <h2 id="t-fin">Listo. Ahora pregúntale lo que quieras</h2>
+    <ul class="asks">
+      <li>¿Cuánto puedo gastar hasta el sueldo?</li>
+      <li>¿Me alcanza para un viaje de $3 M en marzo?</li>
+      <li>¿Qué me toca pagar esta semana?</li>
+      <li>Eso de $300 mil fue el mercado</li>
+    </ul>
+    <h2>Si algo no sale</h2>
     <div class="faq">
-      <details>
-        <summary>No me aparece "Agregar marketplace"</summary>
-        <div><p>Usa la pestaña "Subir el .zip" del paso 4. Si tu cuenta es de una empresa, puede que el administrador tenga apagados los plugins: ahí toca usar una cuenta personal.</p></div>
-      </details>
-      <details>
-        <summary>Claude dice que no encontró alertas</summary>
-        <div><p>Revisa que conectaste el mismo Gmail donde te llegan. Si de verdad no te llegan, igual arranca: te pregunta lo más importante (saldos, tarjetas y pagos fijos) y desde que actives las alertas en la app del banco las va leyendo solo.</p></div>
-      </details>
-      <details>
-        <summary>Leyó menos movimientos de los que tengo</summary>
-        <div><p>Dile "leíste pocas, vuelve a buscar la semana del 3 al 9". Siempre te muestra cuántas alertas leyó por banco y por semana, para que lo compares.</p></div>
-      </details>
-      <details>
-        <summary>No puede escribir en mi Sheet</summary>
-        <div><p>Conecta Google Sheets en Personalizar → Conectores, además de Drive. Claude lo comprueba antes de leer tu correo: si no puede escribir, te avisa en el primer minuto.</p></div>
-      </details>
-      <details>
-        <summary>La tarea programada no corrió</summary>
-        <div><p>Revisa en Programadas que esté activa y que los conectores sigan conectados. Si un día falla, la siguiente corrida trae lo pendiente.</p></div>
-      </details>
-      <details>
-        <summary>El tablero no se actualiza</summary>
-        <div><p>Revisa que no esté compartido con enlace público (Compartir → solo tú): si lo está, la actualización automática no puede escribir en él. Si tu Claude no deja crear páginas con datos, el Sheet y los correos te dan lo mismo.</p></div>
-      </details>
-      <details>
-        <summary>Me llegan muchos correos</summary>
-        <div><p>Máximo 2 al día. Lo urgente se repite cada 2 o 3 días hasta que se resuelva; lo demás, una sola vez. Si ya lo resolviste por otro lado, márcalo en la columna "Tu marca" de Compromisos o díselo a Claude y no te lo vuelve a recordar.</p></div>
-      </details>
-      <details>
-        <summary>Clasificó mal un movimiento</summary>
-        <div><p>Díselo en el chat: "eso fue el mercado". Lo corrige y crea una regla para la próxima vez. También puedes escribir en la columna "Categoría manual" del Sheet.</p></div>
-      </details>
-      <details>
-        <summary>Tenía la versión anterior ("Mis finanzas")</summary>
-        <div><p>Quita el plugin viejo en Personalizar → Plugins, vuelve a agregar el marketplace del paso 4 e instala CHARLIE. Tu Sheet "Mis finanzas" sigue igual y CHARLIE lo usa.</p></div>
-      </details>
-      <details>
-        <summary>Quiero desinstalarlo</summary>
-        <div><p>Personalizar → Plugins → CHARLIE → Quitar. Borra las tareas en Programadas. Tu Sheet queda en tu Drive hasta que lo borres.</p></div>
-      </details>
+      <div><b>No me aparece CHARLIE en la lista</b><p>Revisa que pegaste <code>javierherrera1996/charlie</code> tal cual. Si tu cuenta no deja agregar marketplaces, usa la pestaña «Subir el .zip» del paso 4.</p></div>
+      <div><b>Claude dice que no puede correr el motor</b><p>Activa la ejecución de código (paso 3) y abre un chat nuevo.</p></div>
+      <div><b>No encuentra alertas de mi banco</b><p>Actívalas en la app del banco (paso 1). Mientras tanto, CHARLIE arranca con los saldos que le digas.</p></div>
+      <div><b>No puede crear mi Sheet</b><p>Conecta Google Drive, y Google Sheets si aparece aparte, con la misma cuenta del Gmail (paso 2).</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer>
-    <span>CHARLIE 0.8.0 · beta · licencia MIT · <a href="https://github.com/javierherrera1996/charlie/blob/main/docs/privacidad.md" target="_blank" rel="noopener">Privacidad</a></span>
-    <span><a href="https://github.com/javierherrera1996/charlie" target="_blank" rel="noopener">Código en GitHub</a> · <a href="https://github.com/javierherrera1996/charlie/issues" target="_blank" rel="noopener">Reportar un problema</a></span>
-  </footer>
-</div>
+<footer class="band">
+  <div class="wrap">
+    <p>Tus datos quedan en tu Gmail y tu Google Drive: no hay servidores de terceros, y CHARLIE nunca te pide claves del banco. ¿Prefieres tenerlo en tu Mac con Claude Code, con extractos en PDF y años de historia? Mira el <a href="https://github.com/javierherrera1996/charlie" target="_blank" rel="noopener">código en GitHub</a>.</p>
+  </div>
+</footer>
 
 <script>
-(function () {
-  var CLAVE = "mis-finanzas-guia-pasos";
-  var hechos = {};
-  try { hechos = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { hechos = {}; }
-
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(hechos)); } catch (e) {} }
-
-  function pintar() {
-    var n = 0;
-    for (var i = 1; i <= 6; i++) {
-      var ok = !!hechos[i];
-      if (ok) n++;
-      var paso = document.querySelector('.step[data-paso="' + i + '"]');
-      var item = document.querySelector('#indice li[data-paso="' + i + '"]');
-      var caja = document.getElementById("hecho-" + i);
-      if (paso) paso.classList.toggle("done", ok);
-      if (item) {
-        item.classList.toggle("done", ok);
-        item.querySelector(".dot").textContent = ok ? "✓" : String(i);
-      }
-      if (caja) caja.checked = ok;
+{
+const steps=[["Alertas","2 min"],["Conectores","1 min"],["Código","30 s"],["Plugin","1 min"],["Empezar","10 min"],["Automático","2 min"]];
+const KEY="charlie-instalar-v1";
+let done=steps.map(()=>false);
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(v)&&v.length===steps.length)done=v.map(Boolean)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const fig=document.getElementById("route");
+const s=document.getElementById("routeSvg");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let prev=null;
+const nextIdx=()=>{const i=done.indexOf(false);return i<0?steps.length:i};
+const go=i=>{const el=document.getElementById("paso-"+(i+1));if(el)el.scrollIntoView({behavior:reduce?"auto":"smooth"})};
+function draw(){
+  const W=fig.clientWidth;
+  const vert=W<560;
+  const want=vert?"430px":"250px";
+  if(fig.style.height!==want)fig.style.height=want;
+  const H=fig.clientHeight;
+  const cur=nextIdx();
+  const total=steps.length+1;
+  const pts=[];
+  for(let i=0;i<total;i++){
+    if(vert)pts.push([26,24+i*((H-64)/(total-1))]);
+    else{const L=34,R=W-84;pts.push([L+i*((R-L)/(total-1)),H*0.5])}
+  }
+  let o="";
+  for(let i=0;i<total-1;i++){
+    const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3cc48f" stroke-width="8" stroke-linecap="round" opacity="${i<cur?1:.28}"/>`;
+  }
+  pts.forEach(([x,y],i)=>{
+    const fin=i===steps.length;
+    const ok=fin?cur===steps.length:done[i];
+    const name=fin?(vert||W<960?"Listo":"Tu primera respuesta"):steps[i][0];
+    const r=fin?20:16;
+    o+=`<g class="st" data-i="${i}" tabindex="0" role="link" aria-label="${fin?"Final":"Paso "+(i+1)+": "+name}">`;
+    o+=`<circle class="ring" cx="${x}" cy="${y}" r="${r}" fill="${ok?"#3cc48f":"#0b3b2a"}" stroke="#3cc48f" stroke-width="4"/>`;
+    if(ok)o+=`<path d="M${x-7} ${y} l5 5 l9 -10" fill="none" stroke="#0b3b2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else o+=`<text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="#eaf7f0">${fin?"★":i+1}</text>`;
+    if(vert){
+      o+=`<text x="${x+34}" y="${y+5}" font-size="16" font-weight="700" fill="#ffffff">${name}<tspan fill="#9be8c6" font-weight="500"> · ${fin?"$122.500 por día (ejemplo)":steps[i][1]}</tspan></text>`;
+    }else{
+      o+=`<text x="${x}" y="${y+44}" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">${name}</text>`;
+      if(!fin)o+=`<text x="${x}" y="${y+64}" text-anchor="middle" font-size="14" fill="#9be8c6">${steps[i][1]}</text>`;
     }
-    document.getElementById("cuenta").textContent = n + " de 6";
-    document.getElementById("barra").style.width = (n / 6 * 100) + "%";
+    o+=`</g>`;
+  });
+  if(!vert){
+    const [x,y]=pts[steps.length];
+    const bw=168,bh=58,bx=Math.min(W-6-bw,x-bw/2),by=y-40-bh;
+    o+=`<g><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#ffffff"/><path d="M${x-8} ${by+bh-1} L${x} ${by+bh+9} L${x+8} ${by+bh-1} Z" fill="#ffffff"/>`;
+    o+=`<text x="${bx+14}" y="${by+22}" font-size="13.5" fill="#4d5f56">Puedes gastar (ejemplo)</text><text x="${bx+14}" y="${by+45}" font-size="18" font-weight="800" fill="#0a7a54">$122.500 por día</text></g>`;
   }
-
-  document.querySelectorAll('.done-toggle input').forEach(function (caja) {
-    caja.addEventListener("change", function () {
-      hechos[caja.dataset.paso] = caja.checked;
-      guardar();
-      pintar();
-    });
+  const [cx,cy]=pts[Math.min(cur,steps.length)];
+  const [px,py]=prev&&prev.vert===vert&&prev.W===W?prev.p:[cx,cy];
+  o+=`<g id="coin" style="transform:translate(${px}px,${py}px)" pointer-events="none"><circle class="pulse" r="20" fill="#ffd84a"/><circle r="20" fill="#ffd84a" stroke="#0b3b2a" stroke-width="3"/><circle r="14" fill="none" stroke="#c9a400" stroke-width="1.5"/><text y="6.5" text-anchor="middle" font-size="18" font-weight="800" fill="#5a4600">$</text></g>`;
+  s.innerHTML=o;
+  const c=document.getElementById("coin");
+  c.getBoundingClientRect();
+  c.style.transform=`translate(${cx}px,${cy}px)`;
+  prev={vert,W,p:[cx,cy]};
+  s.querySelectorAll(".st").forEach(g=>{
+    const i=+g.dataset.i;
+    const target=i>=steps.length?"t-fin":null;
+    const act=()=>target?document.getElementById(target).scrollIntoView({behavior:reduce?"auto":"smooth"}):go(i);
+    g.addEventListener("click",act);
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}});
   });
-
-  // Copiar
-  document.querySelectorAll("button[data-copy]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var el = document.getElementById(b.dataset.copy);
-      var texto = el.textContent;
-      function listo(msg) {
-        b.textContent = msg;
-        b.classList.add("ok");
-        setTimeout(function () { b.textContent = "Copiar"; b.classList.remove("ok"); }, 1800);
-      }
-      function seleccionar() {
-        var r = document.createRange();
-        r.selectNodeContents(el);
-        var s = window.getSelection();
-        s.removeAllRanges();
-        s.addRange(r);
-        listo("Seleccionado");
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(texto).then(function () { listo("Copiado"); }, seleccionar);
-      } else {
-        seleccionar();
-      }
-    });
-  });
-
-  // Pestañas del paso 4
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  function elegir(t) {
-    tabs.forEach(function (x) {
-      var on = x === t;
-      x.setAttribute("aria-selected", on ? "true" : "false");
-      x.tabIndex = on ? 0 : -1;
-      document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
-    });
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { elegir(t); });
-    t.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        var j = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-        tabs[j].focus();
-        elegir(tabs[j]);
-      }
-    });
-  });
-
-  pintar();
-})();
+}
+function render(){
+  const n=done.filter(Boolean).length;
+  document.getElementById("cuenta").textContent=`${n} de ${steps.length}`;
+  const cur=nextIdx();
+  document.getElementById("sigue").textContent=cur<steps.length?`Sigue: paso ${cur+1}, ${steps[cur][0].toLowerCase()}`:"¡Todo listo!";
+  done.forEach((d,i)=>{document.getElementById("hecho-"+(i+1)).checked=d;document.getElementById("paso-"+(i+1)).classList.toggle("ok",d)});
+  draw();
+}
+document.querySelectorAll(".done input").forEach(b=>b.addEventListener("change",()=>{done[+b.dataset.i]=b.checked;save();render()}));
+document.getElementById("reset").addEventListener("click",()=>{done=done.map(()=>false);save();render()});
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{
+  const code=document.getElementById(b.dataset.copy);
+  const ok=t=>{b.textContent=t;setTimeout(()=>{b.textContent="Copiar"},1600)};
+  const pick=()=>{const r=document.createRange();r.selectNodeContents(code);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok("Cópialo")};
+  try{navigator.clipboard.writeText(code.textContent).then(()=>ok("Copiado"),pick)}catch(e){pick()}
+}));
+const tabs=[...document.querySelectorAll(".tab")];
+const pick=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on})};
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>pick(t));
+  t.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];pick(n);n.focus()}});
+});
+const ro=new ResizeObserver(()=>draw());
+ro.observe(fig);
+render();
+}
 </script>
+</body>
+</html>
