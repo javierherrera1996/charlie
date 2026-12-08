@@ -20,12 +20,10 @@ CHARLIE lee las alertas de tus bancos en Gmail, las ordena en un Google Sheet tu
 
 ## ✨ Qué hace
 
-| | |
-|---|---|
-| 💸 **Te dice cuánto puedes gastar hoy** | Lo que tienes libre por día hasta el sueldo, después de lo que falta pagar. |
-| 🧮 **Simula antes de que decidas** | *¿Me alcanza para el viaje? ¿Y si abono a la tarjeta? ¿Cuánto ahorro si cancelo Netflix?* |
-| 📅 **No deja que se te pase un pago** | Arriendo, tarjetas, créditos y suscripciones, con aviso antes de que venzan. |
-| 🧠 **Aprende de ti** | Le dices *"eso de $450 mil fue el parqueadero"* y la próxima vez lo clasifica solo. |
+- 💸 **Te dice cuánto puedes gastar hoy**: lo que tienes libre por día hasta el sueldo, después de lo que falta pagar.
+- 🧮 **Simula antes de que decidas**: *¿me alcanza para el viaje? ¿y si abono a la tarjeta? ¿cuánto ahorro si cancelo Netflix?*
+- 📅 **No deja que se te pase un pago**: arriendo, tarjetas, créditos y suscripciones, con aviso antes de que venzan.
+- 🧠 **Aprende de ti**: le dices *"eso de $450 mil fue el parqueadero"* y la próxima vez lo clasifica solo.
 
 ## ⚡ Instálalo en 3 pasos
 
