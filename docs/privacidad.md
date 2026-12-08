@@ -13,6 +13,10 @@ sí, tu Claude manda desde tu Gmail un correo con:
 - los bancos que usas y lo que quieres lograr (saber, gastar menos, salir de deudas, ahorrar);
 - cómo te enteraste de CHARLIE y la versión que tienes.
 
+También te puedes anotar con las preguntas del final de la [guía de instalación](https://claude.ai/artifact/PH8CtsBp6vujgkGYrXLUyY):
+arman ese mismo correo (nombre, correo, bancos, lo que quieres lograr y si quieres ser parte del piloto) y tú lo mandas
+desde tu Gmail.
+
 Nunca cifras, saldos ni movimientos.
 
 **Para qué se usan.** Para avisarte de mejoras y errores corregidos, pedirte opinión sobre el producto y contar cuántas
@@ -24,4 +28,4 @@ personas lo usan y con qué bancos. No se venden ni se comparten con terceros.
 quieras. Escríbele a CHARLIE "sácame de la lista de CHARLIE" (manda un correo con asunto `[CHARLIE baja]`) o escribe
 directo al correo de contacto. Se atiende en máximo 15 días hábiles.
 
-**Dónde se guardan.** En una hoja de Google del responsable, con acceso solo para él.
+**Dónde se guardan.** En una hoja de Google del responsable ("CHARLIE — Inscripciones"), con acceso solo para él.
