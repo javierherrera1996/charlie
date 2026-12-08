@@ -12,7 +12,7 @@
       "version": "0.8.0",
       "description": "CHARLIE: habla con tus cuentas. Pregúntale a tu plata y simula antes de decidir (¿me alcanza?, ¿y si abono?, ¿y si cancelo?), con las alertas de tus bancos en Gmail. Para Colombia, dentro de tu Claude.",
       "category": "productivity",
-      "homepage": "https://github.com/javierherrera1996/mis-finanzas-personales-tracker",
+      "homepage": "https://github.com/javierherrera1996/charlie",
       "license": "MIT"
     }
   ]

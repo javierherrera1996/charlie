@@ -15,8 +15,8 @@ Necesitas Claude Pro o Max y que tus bancos te manden las alertas de cada movimi
    (claude.ai/customize/connectors). Para los recordatorios de pagos, también Google Calendar.
 2. **Activa la ejecución de código**: Configuración → Capacidades → "Ejecución de código y creación de archivos".
 3. **Instala el plugin**: Personalizar → Plugins (claude.ai/customize/plugins) → Agregar → Agregar marketplace →
-   `javierherrera1996/mis-finanzas-personales-tracker` → instala **CHARLIE**.
-   En Claude Code: `/plugin marketplace add javierherrera1996/mis-finanzas-personales-tracker` y luego
+   `javierherrera1996/charlie` → instala **CHARLIE**.
+   En Claude Code: `/plugin marketplace add javierherrera1996/charlie` y luego
    `/plugin install charlie@charlie`.
 4. **Empieza**: en un chat nuevo escribe `/charlie:empezar` (o "configura mis finanzas"). Son unos 10 minutos.
 5. **Déjalo solo** (opcional): Programadas → Nueva tarea → todos los días a las 7:00 → "Actualiza mis finanzas".

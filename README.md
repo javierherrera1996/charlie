@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧾 Mis Finanzas Personales Tracker+
+# 🧾 CHARLIE
 
 ### Chatea con tu plata.
 
@@ -26,11 +26,11 @@ Necesitas Claude **Pro o Max** y que tus bancos te manden las alertas de cada mo
 
 1. **Conecta Gmail y Google Drive** (y Google Sheets si aparece aparte) en [Personalizar → Conectores](https://claude.ai/customize/connectors).
 2. **Activa la ejecución de código** en Configuración → Capacidades.
-3. **Agrega este repo como marketplace** en [Personalizar → Plugins](https://claude.ai/customize/plugins) → Agregar → Agregar marketplace → `javierherrera1996/mis-finanzas-personales-tracker`, e instala **CHARLIE**.
+3. **Agrega este repo como marketplace** en [Personalizar → Plugins](https://claude.ai/customize/plugins) → Agregar → Agregar marketplace → `javierherrera1996/charlie`, e instala **CHARLIE**.
 4. En un chat nuevo escribe **`/charlie:empezar`**. En unos 10 minutos tienes tu Sheet y cuánto puedes gastar por día.
 5. (Opcional) En **Programadas**, crea una tarea diaria: *"Actualiza mis finanzas"*.
 
-En Claude Code: `/plugin marketplace add javierherrera1996/mis-finanzas-personales-tracker` y `/plugin install charlie@charlie`.
+En Claude Code: `/plugin marketplace add javierherrera1996/charlie` y `/plugin install charlie@charlie`.
 
 **Próximamente (opcional): Bancolombia sin correos con [Croma](https://docs.usecroma.com/mcp-server).** Conectas el conector de Croma en Claude, pones tu usuario y clave de la Sucursal Virtual en la consola de Croma (nunca en el chat) y CHARLIE lee tus saldos y movimientos directamente. Croma guarda tu clave cifrada y entra al banco por ti: es tu decisión.
 
@@ -157,8 +157,8 @@ curl -fsSL https://claude.ai/install.sh | bash
 **2. Descarga Mis Finanzas Tracker+ y ábrelo con Claude**
 ```bash
 cd ~/Documents
-git clone https://github.com/javierherrera1996/mis-finanzas-personales-tracker.git
-cd mis-finanzas-personales-tracker
+git clone https://github.com/javierherrera1996/charlie.git
+cd charlie
 claude
 ```
 

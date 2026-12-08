@@ -44,7 +44,7 @@ Si la dejas en "Prueba", **el permiso vence cada 7 días** y el informe deja de 
 ## 5. Crea el cliente y descarga el archivo
 1. **Clientes → Crear cliente** → tipo **App de escritorio** → nombre `Finanzas Tracker Mac` → **Crear**.
 2. **Descargar JSON**.
-3. Ponlo en la carpeta `mis-finanzas-personales-tracker` con el nombre **`credentials.json`** (Claude lo puede mover por ti desde Descargas).
+3. Ponlo en la carpeta `charlie` con el nombre **`credentials.json`** (Claude lo puede mover por ti desde Descargas).
 
 ## 6. Autoriza
 Claude corre `reautorizar.py` y se abre el navegador:
