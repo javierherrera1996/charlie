@@ -13,7 +13,7 @@ sí, tu Claude manda desde tu Gmail un correo con:
 - los bancos que usas y lo que quieres lograr (saber, gastar menos, salir de deudas, ahorrar);
 - cómo te enteraste de CHARLIE y la versión que tienes.
 
-También te puedes anotar con las preguntas del final de la [guía de instalación](https://claude.ai/artifact/PH8CtsBp6vujgkGYrXLUyY):
+También te puedes anotar con las preguntas del principio de la [guía de instalación](https://claude.ai/artifact/PH8CtsBp6vujgkGYrXLUyY):
 arman ese mismo correo (nombre, correo, bancos, lo que quieres lograr y si quieres ser parte del piloto) y tú lo mandas
 desde tu Gmail.
 

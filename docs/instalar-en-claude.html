@@ -113,7 +113,10 @@ h2{font-size:clamp(23px,2.6vw,30px);line-height:1.1;letter-spacing:-.01em;margin
 .faq b{display:block;margin-bottom:4px}
 .faq p{margin:0;color:var(--muted);font-size:15.5px}
 footer{color:var(--muted);font-size:14.5px}
-.join{border-top:1px solid var(--line)}
+.join{border-bottom:1px solid var(--line)}
+.lock{margin:14px 0 6px;padding:16px 18px;border:2px dashed var(--line);border-radius:16px;background:var(--soft);max-width:520px}
+.lock p{margin:0 0 8px}
+#f-ok p{margin:0 0 6px}
 .jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:start}
 .jgrid h2{margin-bottom:12px}
 .jgrid p{max-width:52ch}
@@ -158,6 +161,27 @@ footer{color:var(--muted);font-size:14.5px}
     <p class="prog"><span><b id="cuenta">0 de 6</b> pasos listos</span><span id="sigue"></span><button class="ghost" id="reset" type="button">Empezar de nuevo</button></p>
   </div>
 </header>
+
+<section class="band join" aria-labelledby="t-anotate">
+  <div class="wrap jgrid">
+    <div>
+      <h2 id="t-anotate">Primero, anótate</h2>
+      <p>Con eso se habilita el enlace para instalar CHARLIE. Son cinco preguntas y nunca te pedimos cifras, saldos ni movimientos. Te avisamos de mejoras y, si quieres, te invitamos al piloto.</p>
+      <p class="muted">Al final se abre tu Gmail con el correo ya escrito: solo le das Enviar. Llega a una hoja de Google del creador de CHARLIE y no se comparte con nadie. <a href="https://github.com/javierherrera1996/charlie/blob/main/docs/privacidad.md" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>
+    </div>
+    <form class="jform" id="anotate" novalidate>
+      <label class="q">¿Cómo te llamas?<input id="f-nombre" autocomplete="given-name" maxlength="60"></label>
+      <label class="q">Tu correo<input id="f-correo" type="email" autocomplete="email" maxlength="120"></label>
+      <fieldset class="q" id="q-bancos"><legend>¿Qué bancos o billeteras usas?</legend><div class="opts"><label class="opt"><input type="checkbox" name="bancos" value="Bancolombia"><span>Bancolombia</span></label><label class="opt"><input type="checkbox" name="bancos" value="Davivienda"><span>Davivienda</span></label><label class="opt"><input type="checkbox" name="bancos" value="Nequi"><span>Nequi</span></label><label class="opt"><input type="checkbox" name="bancos" value="Daviplata"><span>Daviplata</span></label><label class="opt"><input type="checkbox" name="bancos" value="Nu"><span>Nu</span></label><label class="opt"><input type="checkbox" name="bancos" value="BBVA"><span>BBVA</span></label><label class="opt"><input type="checkbox" name="bancos" value="Banco de Bogotá"><span>Banco de Bogotá</span></label><label class="opt"><input type="checkbox" name="bancos" value="Colpatria"><span>Colpatria</span></label><label class="opt"><input type="checkbox" name="bancos" value="Lulo"><span>Lulo</span></label><label class="opt"><input type="checkbox" name="bancos" value="RappiPay"><span>RappiPay</span></label><label class="opt"><input type="checkbox" name="bancos" value="Otro"><span>Otro</span></label></div></fieldset>
+      <fieldset class="q" id="q-objetivo"><legend>¿Qué quieres lograr?</legend><div class="opts"><label class="opt"><input type="checkbox" name="objetivo" value="saber"><span>Saber en qué se me va</span></label><label class="opt"><input type="checkbox" name="objetivo" value="gastar_menos"><span>Gastar menos</span></label><label class="opt"><input type="checkbox" name="objetivo" value="deudas"><span>Salir de deudas</span></label><label class="opt"><input type="checkbox" name="objetivo" value="ahorrar"><span>Ahorrar</span></label></div></fieldset>
+      <fieldset class="q" id="q-piloto"><legend>¿Te animas al piloto? <span class="muted">30 minutos instalándolo con acompañamiento.</span></legend><div class="opts"><label class="opt"><input type="radio" name="piloto" value="sí"><span>Sí, cuenten conmigo</span></label><label class="opt"><input type="radio" name="piloto" value="no"><span>Solo avísenme</span></label></div></fieldset>
+      <label class="okbox"><input type="checkbox" id="f-acepto"> Autorizo el tratamiento de mis datos según el aviso de privacidad (Ley 1581 de 2012).</label>
+      <p class="err" id="f-err" role="alert"></p>
+      <div class="send"><a class="btn solid" id="f-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">Enviar con Gmail</a><a class="btn" id="f-mail" href="mailto:andreshebe96%2Bcharlie@gmail.com" target="_blank" rel="noopener">Otro correo</a></div>
+      <div id="f-ok" hidden><p><b>Listo, ya se habilitó el enlace.</b> Dale Enviar al correo que se abrió y sigue con el paso 1.</p><a class="btn" href="#paso-1" id="f-seguir">Ir al paso 1 ↓</a></div>
+    </form>
+  </div>
+</section>
 
 <main class="band">
   <div class="wrap">
@@ -219,6 +243,11 @@ footer{color:var(--muted);font-size:14.5px}
       <div class="txt">
         <div class="head"><span class="n">4</span><h2>Instala el plugin</h2></div>
         <p class="time">1 min</p>
+        <div class="lock" id="candado" hidden>
+          <p><b>El enlace se habilita cuando te anotas.</b> Son cinco preguntas, al principio de la página.</p>
+          <a class="btn solid" href="#t-anotate" id="ir-anotate">Anotarme</a>
+        </div>
+        <div id="instalar">
         <div class="tabs" role="tablist" aria-label="Dónde usas Claude">
           <button class="tab" role="tab" id="tab-web" aria-controls="p-web" aria-selected="true" type="button">Claude web o app</button>
           <button class="tab" role="tab" id="tab-code" aria-controls="p-code" aria-selected="false" tabindex="-1" type="button">Claude Code</button>
@@ -240,12 +269,13 @@ footer{color:var(--muted);font-size:14.5px}
           <a class="btn" href="https://github.com/javierherrera1996/charlie/releases/latest" target="_blank" rel="noopener">Descargar de GitHub ↗</a>
           <p class="muted">Así no se actualiza solo: cuando salga una versión nueva, vuelve a subirlo.</p>
         </div>
+        </div>
         <label class="done"><input type="checkbox" id="hecho-4" data-i="3"> Ya lo instalé</label>
       </div>
       <figure class="art">
         <div class="mock">
           <b>Agregar marketplace</b>
-          <div class="field"><div>javierherrera1996/charlie</div><b>Agregar</b></div>
+          <div class="field"><div id="mock-market">javierherrera1996/charlie</div><b>Agregar</b></div>
           <div class="plug"><span class="logo">C</span><div><b>CHARLIE</b><small>Finanzas personales para Colombia</small></div><em class="pill">Instalar</em></div>
         </div>
       </figure>
@@ -316,27 +346,6 @@ footer{color:var(--muted);font-size:14.5px}
       <div><b>No encuentra alertas de mi banco</b><p>Actívalas en la app del banco (paso 1). Mientras tanto, CHARLIE arranca con los saldos que le digas.</p></div>
       <div><b>No puede crear mi Sheet</b><p>Conecta Google Drive, y Google Sheets si aparece aparte, con la misma cuenta del Gmail (paso 2).</p></div>
     </div>
-  </div>
-</section>
-
-<section class="band join" aria-labelledby="t-anotate">
-  <div class="wrap jgrid">
-    <div>
-      <h2 id="t-anotate">Anótate en la lista de CHARLIE</h2>
-      <p>Te avisamos de mejoras y, si quieres, te invitamos al piloto. Son cinco preguntas y nunca te pedimos cifras, saldos ni movimientos.</p>
-      <p class="muted">Al final se abre tu Gmail con el correo ya escrito: solo le das Enviar. Llega a una hoja de Google del creador de CHARLIE y no se comparte con nadie. <a href="https://github.com/javierherrera1996/charlie/blob/main/docs/privacidad.md" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>
-    </div>
-    <form class="jform" id="anotate" novalidate>
-      <label class="q">¿Cómo te llamas?<input id="f-nombre" autocomplete="given-name" maxlength="60"></label>
-      <label class="q">Tu correo<input id="f-correo" type="email" autocomplete="email" maxlength="120"></label>
-      <fieldset class="q" id="q-bancos"><legend>¿Qué bancos o billeteras usas?</legend><div class="opts"><label class="opt"><input type="checkbox" name="bancos" value="Bancolombia"><span>Bancolombia</span></label><label class="opt"><input type="checkbox" name="bancos" value="Davivienda"><span>Davivienda</span></label><label class="opt"><input type="checkbox" name="bancos" value="Nequi"><span>Nequi</span></label><label class="opt"><input type="checkbox" name="bancos" value="Daviplata"><span>Daviplata</span></label><label class="opt"><input type="checkbox" name="bancos" value="Nu"><span>Nu</span></label><label class="opt"><input type="checkbox" name="bancos" value="BBVA"><span>BBVA</span></label><label class="opt"><input type="checkbox" name="bancos" value="Banco de Bogotá"><span>Banco de Bogotá</span></label><label class="opt"><input type="checkbox" name="bancos" value="Colpatria"><span>Colpatria</span></label><label class="opt"><input type="checkbox" name="bancos" value="Lulo"><span>Lulo</span></label><label class="opt"><input type="checkbox" name="bancos" value="RappiPay"><span>RappiPay</span></label><label class="opt"><input type="checkbox" name="bancos" value="Otro"><span>Otro</span></label></div></fieldset>
-      <fieldset class="q" id="q-objetivo"><legend>¿Qué quieres lograr?</legend><div class="opts"><label class="opt"><input type="checkbox" name="objetivo" value="saber"><span>Saber en qué se me va</span></label><label class="opt"><input type="checkbox" name="objetivo" value="gastar_menos"><span>Gastar menos</span></label><label class="opt"><input type="checkbox" name="objetivo" value="deudas"><span>Salir de deudas</span></label><label class="opt"><input type="checkbox" name="objetivo" value="ahorrar"><span>Ahorrar</span></label></div></fieldset>
-      <fieldset class="q" id="q-piloto"><legend>¿Te animas al piloto? <span class="muted">30 minutos instalándolo con acompañamiento.</span></legend><div class="opts"><label class="opt"><input type="radio" name="piloto" value="sí"><span>Sí, cuenten conmigo</span></label><label class="opt"><input type="radio" name="piloto" value="no"><span>Solo avísenme</span></label></div></fieldset>
-      <label class="okbox"><input type="checkbox" id="f-acepto"> Autorizo el tratamiento de mis datos según el aviso de privacidad (Ley 1581 de 2012).</label>
-      <p class="err" id="f-err" role="alert"></p>
-      <div class="send"><a class="btn solid" id="f-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">Enviar con Gmail</a><a class="btn" id="f-mail" href="mailto:andreshebe96%2Bcharlie@gmail.com" target="_blank" rel="noopener">Otro correo</a></div>
-      <p class="muted" id="f-ok" hidden>Si se abrió tu correo, dale Enviar y quedas en la lista.</p>
-    </form>
   </div>
 </section>
 
@@ -469,6 +478,18 @@ if(f){
     $("f-gmail").href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(TO)+"&su="+su+"&body="+b;
     $("f-mail").href="mailto:"+TO.replace("+","%2B")+"?subject="+su+"&body="+b;
   };
+  const LLAVE="charlie-anotado-v1";
+  let anotado=false;
+  try{anotado=localStorage.getItem(LLAVE)==="1"}catch(e){}
+  const candado=abierto=>{
+    $("instalar").hidden=!abierto;
+    $("candado").hidden=abierto;
+    $("mock-market").textContent=abierto?"javierherrera1996/charlie":"••••••••••••••••";
+  };
+  candado(anotado);
+  const ir=(id,foco)=>e=>{e.preventDefault();$(id).scrollIntoView({behavior:"smooth"});if(foco)setTimeout(()=>$(foco).focus({preventScroll:true}),400)};
+  $("ir-anotate").addEventListener("click",ir("anotate","f-nombre"));
+  $("f-seguir").addEventListener("click",ir("paso-1"));
   const enviar=e=>{
     const {falta}=leer();
     if(falta.length){
@@ -481,6 +502,9 @@ if(f){
     enlaces();
     $("f-err").textContent="";
     $("f-ok").hidden=false;
+    anotado=true;
+    try{localStorage.setItem(LLAVE,"1")}catch(e){}
+    candado(true);
   };
   f.addEventListener("input",enlaces);
   f.addEventListener("change",enlaces);
