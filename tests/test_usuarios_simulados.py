@@ -14,10 +14,11 @@ Davivienda y alguien con varias deudas. Correr: python -m unittest tests.test_us
 import copy, datetime, json, os, random, shutil, stat, subprocess, sys, tempfile, time, unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(RAIZ, "claude_ai_skills"))
+HOY_PRUEBAS = "2026-11-24"   # los correos de ejemplo son de oct-nov 2026: el motor corre como si hoy fuera este día
+sys.path.insert(0, os.path.join(RAIZ, "skill"))
 import empaquetar  # noqa: E402
 
-HOY = datetime.date.today()
+HOY = datetime.date.fromisoformat(HOY_PRUEBAS)
 D = lambda n: HOY - datetime.timedelta(days=n)
 F = lambda d: d.strftime("%d/%m/%Y")
 BANCOLOMBIA = "Alertas y Notificaciones <alertasynotificaciones@notificacionesbancolombia.com>"
@@ -143,7 +144,7 @@ class UsuariosSimulados(unittest.TestCase):
         with open(os.path.join(d, "entrada.json"), "w") as f:
             json.dump(entrada, f, ensure_ascii=False)
         t = time.time()
-        r = subprocess.run([sys.executable, "-S", "-W", "ignore", self.motor, "entrada.json", "salida.json"], cwd=d, capture_output=True, text=True, timeout=180)
+        r = subprocess.run([sys.executable, "-S", "-W", "ignore", self.motor, "entrada.json", "salida.json"], cwd=d, capture_output=True, text=True, timeout=180, env=dict(os.environ, CHARLIE_HOY=HOY_PRUEBAS))
         self.assertEqual(r.returncode, 0, r.stderr[-3000:])
         self.assertLess(time.time() - t, 60, "el motor tardó demasiado")
         return json.load(open(os.path.join(d, "salida.json")))

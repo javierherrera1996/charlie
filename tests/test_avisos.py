@@ -3,7 +3,7 @@ cupo de 2 correos al día, la plata que llega y que la primera vez no se manda n
 entra y sale como filas de la pestaña Avisos."""
 import datetime, os, sys, unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "local"))
 import avisos  # noqa: E402
 
 HOY = datetime.date(2026, 11, 24)

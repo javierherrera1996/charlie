@@ -1,4 +1,6 @@
-# ⚙️ Cómo funciona Mis Finanzas Tracker+
+# ⚙️ Cómo funciona CHARLIE en tu computador
+
+Todo esto es la versión de [`local/`](../local): los comandos se corren dentro de esa carpeta.
 
 ## La actualización
 ```bash

@@ -1,5 +1,7 @@
 """Mapa de cuentas y caja (cuentas.py): configuraciones viejas, de qué producto es cada movimiento y saldos sin depender
 de Davivienda. Correr: python -m unittest discover -s tests"""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "local"))
 import datetime, unittest
 import cuentas
 

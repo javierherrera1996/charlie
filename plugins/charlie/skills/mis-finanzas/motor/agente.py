@@ -6,6 +6,8 @@ from config import C, PRODUCTOS, SUELDO
 import cuentas
 
 HOY = datetime.date.today()
+if os.environ.get("CHARLIE_HOY"):   # solo para las pruebas: fija "hoy" (AAAA-MM-DD) para que no se venzan con el calendario
+    HOY = datetime.date.fromisoformat(os.environ["CHARLIE_HOY"])
 FEST = holidays.Colombia(years=range(2025, 2031))
 TECHO_MES = C.get("techo_gasto_mes", 6000000)   # techo de gasto del día a día
 FIJOS_MES = C.get("fijos_mes", 0)                # fijos que se pagan aparte, en el calendario (ej. arriendo)

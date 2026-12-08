@@ -1,10 +1,11 @@
-"""El motor de la skill de claude.ai (claude_ai_skills/mis-finanzas/motor/procesar.py) da lo mismo que la versión instalada
+"""El motor de la skill de claude.ai (skill/mis-finanzas/motor/procesar.py) da lo mismo que la versión instalada
 con las alertas que Claude trae de Gmail: en una carpeta de solo lectura, sin librerías de afuera, con el texto del correo en
 una sola línea y actualizando en dos tandas que se solapan. Correr: python -m unittest discover -s tests"""
 import copy, json, os, shutil, stat, subprocess, sys, tempfile, unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(RAIZ, "claude_ai_skills"))
+HOY_PRUEBAS = "2026-11-24"   # los correos de ejemplo son de oct-nov 2026: el motor corre como si hoy fuera este día
+sys.path.insert(0, os.path.join(RAIZ, "skill"))
 sys.path.insert(0, os.path.join(RAIZ, "tests"))
 import empaquetar
 from test_usuario_nuevo import ALERTAS, CONFIG
@@ -39,7 +40,7 @@ class MotorSkill(unittest.TestCase):
         with open(os.path.join(d, "entrada.json"), "w") as f:
             json.dump(entrada, f, ensure_ascii=False)
         r = subprocess.run([sys.executable, "-S", "-W", "ignore", self.motor, "entrada.json", "salida.json"], cwd=d,
-                           capture_output=True, text=True, timeout=120)
+                           capture_output=True, text=True, timeout=120, env=dict(os.environ, CHARLIE_HOY=HOY_PRUEBAS))
         self.assertEqual(r.returncode, 0, r.stderr[-3000:])
         with open(os.path.join(d, "salida.json")) as f:
             return json.load(f)
@@ -309,7 +310,7 @@ class MotorSkill(unittest.TestCase):
         """Paso 5 de la configuración: "no sé" vale. Lo que debe en la tarjeta se estima con las compras que avisó y la
         cifra por día queda marcada como aproximada; lo que falta se pide después."""
         import datetime
-        hace = datetime.date.today() - datetime.timedelta(days=10)
+        hace = datetime.date.fromisoformat(HOY_PRUEBAS) - datetime.timedelta(days=10)
         texto = f"Compraste $120.000,00 en RESTAURANTE EJEMPLO con tu T.Cred *8899, el {hace:%d/%m/%Y} a las 21:00"
         cs = [{"id": "tc1", "fecha": hace.isoformat() + "T21:00:00", "de": BANCOLOMBIA, "asunto": "Alertas y Notificaciones",
                "texto": f"Bancolombia: {texto}. ¿Dudas? llamanos"}]
@@ -325,7 +326,7 @@ class MotorSkill(unittest.TestCase):
         """Cada pago del mes con su estado y cómo se sabe: pagado por el texto, pagado_probable por el monto (±2 %),
         atrasado si no aparece, la tarjeta con lo que se debe, y la marca del usuario gana."""
         import datetime
-        hoy = datetime.date.today()
+        hoy = datetime.date.fromisoformat(HOY_PRUEBAS)
         d_arr, d_ing, d_gym, d_tc = (hoy - datetime.timedelta(days=n) for n in (6, 3, 2, 5))
 
         def alerta(i, fecha, texto):
@@ -415,7 +416,7 @@ class MotorSkill(unittest.TestCase):
         """Configuración por etapas: con correos solo desde historia_desde, un pago cuya ventana empieza antes queda
         sin_confirmar (no atrasado) y los meses incompletos no cuentan en los promedios."""
         import datetime
-        hoy = datetime.date.today()
+        hoy = datetime.date.fromisoformat(HOY_PRUEBAS)
         d_gym = hoy - datetime.timedelta(days=2)
         fijos = [{"nombre": "Gimnasio", "dia": d_gym.day, "monto": 150000, "tipo": "pago", "buscar": "GYM EJEMPLO"}]
         hd = (hoy - datetime.timedelta(days=5)).isoformat()
