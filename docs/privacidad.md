@@ -14,8 +14,8 @@ sí, tu Claude manda desde tu Gmail un correo con:
 - cómo te enteraste de CHARLIE y la versión que tienes.
 
 También te puedes anotar con las preguntas del principio de la [guía de instalación](https://claude.ai/artifact/PH8CtsBp6vujgkGYrXLUyY):
-arman ese mismo correo (nombre, correo, bancos, lo que quieres lograr y si quieres ser parte del piloto) y tú lo mandas
-desde tu Gmail.
+le das «Anotarme» y tus respuestas (nombre, correo, bancos, lo que quieres lograr y si quieres ser parte del piloto)
+se envían por un formulario de Google directo a la misma hoja. Se abre una pestaña de Google que dice «Se ha registrado tu respuesta».
 
 Nunca cifras, saldos ni movimientos.
 
