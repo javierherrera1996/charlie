@@ -1,5 +1,7 @@
 """Plata entre tus productos (transferencias.py). Casos reales de usuarios con muchas cuentas: PSE a Trii/Littio, retiros de
 inversiones, compras de cartera, pagos a tarjetas de otros bancos. Correr: python -m unittest discover -s tests"""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "local"))
 import unittest
 import cuentas, transferencias
 

@@ -70,11 +70,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 class UsuarioNuevo(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp(prefix="finanzas-nuevo-")
-        for f in glob.glob(os.path.join(RAIZ, "*.py")):
+        for f in glob.glob(os.path.join(RAIZ, "local", "*.py")):
             shutil.copy(f, self.dir)
         os.makedirs(os.path.join(self.dir, "data"))
         os.makedirs(os.path.join(self.dir, "pdfs"))
-        for f in glob.glob(os.path.join(RAIZ, "data_inicial", "*.json")):
+        for f in glob.glob(os.path.join(RAIZ, "local", "data_inicial", "*.json")):
             shutil.copy(f, os.path.join(self.dir, "data"))
         with open(os.path.join(self.dir, "config.json"), "w") as f:
             json.dump(CONFIG, f)

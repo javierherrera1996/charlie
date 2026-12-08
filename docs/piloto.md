@@ -33,5 +33,11 @@ movimiento y 1 cuyo banco no le manda alertas. Todas con Claude Pro o Max.
 
 ## Cómo se registra
 Al terminar la configuración, CHARLIE pregunta si la persona se quiere anotar en la lista de usuarios (con su
-autorización; ver `privacidad.md`). Los que acepten aparecen en el Sheet "Usuarios CHARLIE" de Javier. Las mediciones de
-arriba van en una pestaña "Piloto" de ese mismo Sheet, a mano.
+autorización; ver `privacidad.md`), y cualquiera se puede anotar con las preguntas del principio de la guía de instalación (anotarse habilita el enlace del paso 4).
+Los dos caminos terminan en el Sheet "CHARLIE — Inscripciones" de Javier:
+- **Desde la guía:** el botón «Anotarme» manda las respuestas a un formulario de Google enlazado al Sheet y aparecen
+  al instante en la pestaña "Desde la guía".
+- **Desde el plugin:** CHARLIE manda un correo `[CHARLIE registro]` y una tarea en la nube (8:00 y 18:00) lo copia a la
+  pestaña "Desde el plugin", que debe seguir siendo la primera.
+
+Las mediciones de arriba van en una pestaña "Piloto" de ese mismo Sheet, a mano.

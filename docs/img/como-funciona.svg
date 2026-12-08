@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="t d">
+  <title id="t">Cómo funciona CHARLIE</title>
+  <desc id="d">Las alertas de tus bancos llegan a tu Gmail; el motor de CHARLIE las clasifica y calcula; todo queda en tu Google Sheet; y tú le preguntas a CHARLIE en Claude. Cuando corriges algo, CHARLIE aprende la regla.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+    .h { fill: #14201a; font-size: 17px; font-weight: 700; }
+    .s { fill: #5a6b62; font-size: 13.5px; }
+    .card { fill: #ffffff; stroke: #dce3dd; stroke-width: 1.5; }
+    .ico { fill: #e2f1e9; }
+    .stroke { fill: none; stroke: #0a7a54; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .rail { stroke: #c9d6cd; stroke-width: 2; stroke-dasharray: 3 6; }
+    .coin { fill: #0a7a54; }
+    .c1 { animation: go 3.2s linear infinite; }
+    .c2 { animation: go 3.2s linear infinite 1.07s; }
+    .c3 { animation: go 3.2s linear infinite 2.13s; }
+    @keyframes go { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(56px); opacity: 0; } }
+    .glow { fill: none; stroke: #3cc48f; stroke-width: 3; opacity: 0; }
+    .g1 { animation: glow 6.4s infinite 0s; }
+    .g2 { animation: glow 6.4s infinite 1.6s; }
+    .g3 { animation: glow 6.4s infinite 3.2s; }
+    .g4 { animation: glow 6.4s infinite 4.8s; }
+    @keyframes glow { 0% { opacity: 0; } 8% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
+    .back { fill: none; stroke: #0a7a54; stroke-width: 2; stroke-dasharray: 6 7; animation: flow 1.4s linear infinite; opacity: .55; }
+    @keyframes flow { to { stroke-dashoffset: 26; } }
+    @media (prefers-reduced-motion: reduce) { .c1, .c2, .c3, .g1, .g2, .g3, .g4, .back { animation: none !important; } }
+  </style>
+
+  <rect x="1" y="1" width="878" height="328" rx="24" fill="#f5f7f4" stroke="#dce3dd" stroke-width="2"/>
+
+  <!-- rieles entre tarjetas -->
+  <line class="rail" x1="196" y1="112" x2="252" y2="112"/>
+  <line class="rail" x1="416" y1="112" x2="472" y2="112"/>
+  <line class="rail" x1="636" y1="112" x2="692" y2="112"/>
+  <circle class="coin c1" cx="196" cy="112" r="6"/>
+  <circle class="coin c1" cx="416" cy="112" r="6"/>
+  <circle class="coin c1" cx="636" cy="112" r="6"/>
+  <circle class="coin c2" cx="196" cy="112" r="6"/>
+  <circle class="coin c2" cx="416" cy="112" r="6"/>
+  <circle class="coin c2" cx="636" cy="112" r="6"/>
+  <circle class="coin c3" cx="196" cy="112" r="6"/>
+  <circle class="coin c3" cx="416" cy="112" r="6"/>
+  <circle class="coin c3" cx="636" cy="112" r="6"/>
+
+  <!-- 1. Gmail -->
+  <rect class="card" x="32" y="40" width="164" height="190" rx="18"/>
+  <rect class="glow g1" x="32" y="40" width="164" height="190" rx="18"/>
+  <circle class="ico" cx="114" cy="92" r="30"/>
+  <rect class="stroke" x="98" y="81" width="32" height="23" rx="3"/>
+  <path class="stroke" d="M99 83 L114 95 L129 83"/>
+  <text x="114" y="152" text-anchor="middle" class="h">Tu Gmail</text>
+  <text x="114" y="176" text-anchor="middle" class="s">Las alertas que te</text>
+  <text x="114" y="194" text-anchor="middle" class="s">mandan tus bancos</text>
+
+  <!-- 2. Motor -->
+  <rect class="card" x="252" y="40" width="164" height="190" rx="18"/>
+  <rect class="glow g2" x="252" y="40" width="164" height="190" rx="18"/>
+  <circle class="ico" cx="334" cy="92" r="30"/>
+  <path class="stroke" d="M320 82 h28 M320 92 h20 M320 102 h24"/>
+  <path class="stroke" d="M346 98 l4 4 l7 -9"/>
+  <text x="334" y="152" text-anchor="middle" class="h">El motor</text>
+  <text x="334" y="176" text-anchor="middle" class="s">Clasifica cada peso</text>
+  <text x="334" y="194" text-anchor="middle" class="s">y hace las cuentas</text>
+
+  <!-- 3. Sheet -->
+  <rect class="card" x="472" y="40" width="164" height="190" rx="18"/>
+  <rect class="glow g3" x="472" y="40" width="164" height="190" rx="18"/>
+  <circle class="ico" cx="554" cy="92" r="30"/>
+  <rect class="stroke" x="538" y="78" width="32" height="28" rx="3"/>
+  <path class="stroke" d="M538 87 h32 M538 96 h32 M549 78 v28"/>
+  <text x="554" y="152" text-anchor="middle" class="h">Tu Google Sheet</text>
+  <text x="554" y="176" text-anchor="middle" class="s">La memoria: gastos,</text>
+  <text x="554" y="194" text-anchor="middle" class="s">deudas y pagos</text>
+
+  <!-- 4. Tú -->
+  <rect class="card" x="692" y="40" width="164" height="190" rx="18"/>
+  <rect class="glow g4" x="692" y="40" width="164" height="190" rx="18"/>
+  <circle class="ico" cx="774" cy="92" r="30"/>
+  <path class="stroke" d="M760 80 h28 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-16 l-8 7 v-7 h-4 a4 4 0 0 1 -4 -4 v-14 a4 4 0 0 1 4 -4 z"/>
+  <text x="774" y="152" text-anchor="middle" class="h">Tú preguntas</text>
+  <text x="774" y="176" text-anchor="middle" class="s">¿Cuánto puedo gastar?</text>
+  <text x="774" y="194" text-anchor="middle" class="s">¿Me alcanza?</text>
+
+  <!-- vuelta: lo que corriges vuelve al motor -->
+  <path class="back" d="M774 232 C 774 282, 334 282, 334 232"/>
+  <path d="M328 240 L334 230 L340 240" fill="none" stroke="#0a7a54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <rect x="404" y="262" width="300" height="28" rx="14" fill="#f5f7f4"/>
+  <text x="554" y="281" text-anchor="middle" class="s">Lo que le corriges, lo aprende como regla</text>
+
+  <text x="440" y="316" text-anchor="middle" class="s" font-size="12.5">Todo pasa en tu Claude y tu cuenta de Google: no hay servidores de terceros.</text>
+</svg>

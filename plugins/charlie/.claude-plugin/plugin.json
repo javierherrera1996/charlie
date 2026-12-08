@@ -1,13 +1,13 @@
 {
   "name": "charlie",
   "displayName": "CHARLIE",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "CHARLIE: habla con tus cuentas. Pregúntale a tu plata y simula antes de decidir (¿me alcanza?, ¿y si abono?, ¿y si cancelo?), con las alertas de tus bancos en Gmail. Para Colombia, dentro de tu Claude.",
   "author": {
     "name": "javierherrera1996"
   },
-  "homepage": "https://github.com/javierherrera1996/mis-finanzas-personales-tracker",
-  "repository": "https://github.com/javierherrera1996/mis-finanzas-personales-tracker",
+  "homepage": "https://github.com/javierherrera1996/charlie",
+  "repository": "https://github.com/javierherrera1996/charlie",
   "keywords": [
     "finanzas personales",
     "colombia",

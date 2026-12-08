@@ -1,6 +1,6 @@
 # 🔑 Crear tu acceso a Google (credentials.json)
 
-Mis Finanzas Tracker+ necesita permiso para **leer** tu Gmail, crear tus **Sheets** y poner recordatorios en tu **Calendar**. Ese permiso lo creas tú, con tu cuenta, en Google Cloud. Es gratis y toma ≈ 15 minutos.
+CHARLIE necesita permiso para **leer** tu Gmail, crear tus **Sheets** y poner recordatorios en tu **Calendar**. Ese permiso lo creas tú, con tu cuenta, en Google Cloud. Es gratis y toma ≈ 15 minutos.
 
 > Usa la **misma cuenta de Gmail** donde te llegan los correos de tus bancos.
 
@@ -44,7 +44,7 @@ Si la dejas en "Prueba", **el permiso vence cada 7 días** y el informe deja de 
 ## 5. Crea el cliente y descarga el archivo
 1. **Clientes → Crear cliente** → tipo **App de escritorio** → nombre `Finanzas Tracker Mac` → **Crear**.
 2. **Descargar JSON**.
-3. Ponlo en la carpeta `mis-finanzas-personales-tracker` con el nombre **`credentials.json`** (Claude lo puede mover por ti desde Descargas).
+3. Ponlo en la carpeta `charlie/local` con el nombre **`credentials.json`** (Claude lo puede mover por ti desde Descargas).
 
 ## 6. Autoriza
 Claude corre `reautorizar.py` y se abre el navegador:
@@ -61,5 +61,5 @@ Listo: se crea `token.json`. Igual que `credentials.json`, **no se comparte nunc
 |---|---|
 | `gmail.readonly` | Leer alertas y extractos de tus bancos (solo lectura) |
 | `gmail.send` | Enviarte el informe del lunes **a ti mismo** |
-| `spreadsheets` + `drive.file` | Crear y actualizar **solo los Sheets que crea Mis Finanzas Tracker+** |
+| `spreadsheets` + `drive.file` | Crear y actualizar **solo los Sheets que crea CHARLIE** |
 | `calendar.events` | Recordatorios de tus pagos |

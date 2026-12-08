@@ -6,6 +6,14 @@ set -e
 cd "$(dirname "$0")"
 DIR="$PWD"
 
+# Antes del 8-dic-2026 todo vivía en la raíz del repo; ahora la versión para tu computador vive en local/.
+# Si tus datos siguen en la carpeta de arriba, dice cómo pasarlos (no los mueve solo).
+if [ ! -f config.json ] && [ -f ../config.json ]; then
+  echo "⚠️  Tus datos siguen en la carpeta de arriba (antes todo vivía ahí). Pásalos a local/ y vuelve a correr esto:"
+  echo "    cd .. && mv config.json credentials.json token.json data pdfs local/ 2>/dev/null; rm -rf .venv; cd local && ./instalar.sh automatico"
+  exit 1
+fi
+
 # el Python más nuevo que haya (sirve desde 3.9, el que trae el Mac con las herramientas de Apple)
 PY=""
 for v in python3.14 python3.13 python3.12 python3.11 python3.10 python3; do

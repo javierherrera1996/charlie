@@ -1,11 +1,12 @@
-"""Arma claude_ai_skills/mis-finanzas.zip: SKILL.md + motor/ (procesar.py, festivos) + los módulos del motor y data_inicial
-copiados de la raíz del repo, para que la skill corra exactamente el mismo código que la versión instalada.
+"""Arma skill/mis-finanzas.zip: SKILL.md + motor/ (procesar.py, festivos) + los módulos del motor y data_inicial
+copiados de local/ (la versión para tu computador), para que la skill corra exactamente el mismo código que la versión instalada.
 Además deja el plugin en plugins/charlie/ (lo que instala Claude desde el marketplace de este repo).
-Uso: python claude_ai_skills/empaquetar.py"""
+Uso: python skill/empaquetar.py"""
 import os, shutil, tempfile, zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
+LOCAL = os.path.join(RAIZ, "local")   # de aquí salen los módulos del motor (los mismos de la versión para tu computador)
 SKILL = os.path.join(AQUI, "mis-finanzas")
 # solo Python estándar: nada de Google, PDFs ni red (el entorno de Claude no instala paquetes)
 MODULOS = ["agente", "avisos", "build", "compromisos", "config", "cuentas", "deudas", "parse_creditos", "parse_davi", "parse_extractos", "parse_otros",
@@ -17,8 +18,8 @@ def armar(destino):
     d = os.path.join(destino, "mis-finanzas")
     shutil.copytree(SKILL, d, ignore=shutil.ignore_patterns("__pycache__"))
     for m in MODULOS:
-        shutil.copy(os.path.join(RAIZ, m + ".py"), os.path.join(d, "motor"))
-    shutil.copytree(os.path.join(RAIZ, "data_inicial"), os.path.join(d, "motor", "data_inicial"))
+        shutil.copy(os.path.join(LOCAL, m + ".py"), os.path.join(d, "motor"))
+    shutil.copytree(os.path.join(LOCAL, "data_inicial"), os.path.join(d, "motor", "data_inicial"))
     return d
 
 
