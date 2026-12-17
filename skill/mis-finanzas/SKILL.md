@@ -39,7 +39,7 @@ Cuatro grupos, en este orden de pestañas (lo que más mira va primero):
 | Lo que llega | **Correos** (registro crudo) | ID del correo · Fecha · Remitente · Asunto · Texto · Estado (movimiento, lo leyó Claude, no es movimiento, sin leer) · Movimientos (sus ID) · Lo que leyó Claude: Fecha · Valor · Descripción · Institución · Producto | Solo se agregan filas; nunca se borran |
 | Lo que el usuario le dice | **Perfil** | Dos columnas (Dato · Valor): Configuración (en curso · lista) · Historia desde · Historia meta · Tablero (enlace) · día del sueldo (número o "penúltimo hábil") · cuánto le llega · plata apartada que no se gasta · techo de gasto del día a día al mes · cómo aparece su nombre en los bancos · cédula (opcional) · qué quiere lograr (saber, gastar menos, salir de deudas, ahorrar) | El usuario (y tú cuando te lo cuenta) |
 | | | **Cuentas** | Institución · Tipo · Terminación o celular · Tarjeta débito · Dentro de (bolsillos) · Correo de las alertas · Saldo confirmado · Fecha del saldo · Día de corte, Día de pago y Tasa E.A. (tarjetas) · Saldo hoy | Igual |
-| | **Créditos** | Nombre · Entidad · Saldo · Fecha del saldo · Tasa E.A. · Cuota · Día de pago · Se descuenta de nómina · Cómo aparece la cuota en el banco | Igual |
+| | **Créditos** | Nombre · Entidad · Saldo · Fecha del saldo · Tasa E.A. · Cuota · Día de pago · Se descuenta de nómina · Cómo aparece la cuota en el banco · Cuota sin seguros (opcional: capital + intereses, del extracto) | Igual |
 | | **Fijos** | Solo pagos y cobros del mes: Nombre · Día · Monto · Tipo (pago o cobro) · Cómo aparece en el banco. El sueldo, lo apartado y el techo van en Perfil, no aquí | Igual |
 | | **Reglas** | Si aparece · Tipo · Categoría · Subcategoría | Igual |
 | | **Metas** | Meta · Tipo (ahorro · deuda · otro) · Monto · Fecha · Se mide con (nombre exacto de una cuenta o un crédito) · Saldo inicial (solo deudas) · Estado (solo otro) | El usuario (y tú cuando te lo cuenta) |
@@ -142,7 +142,7 @@ Antes de configurar, lee [version-instalada.md](version-instalada.md): cómo pro
                             "se_lee": true si manda alertas, "saldo": {"valor", "fecha"},
                             "dia_corte", "dia_pago" y "tasa_ea" (tarjetas; su "saldo" es lo que debe)}],
                "sueldo": {"dia_pago": 30 o "penultimo_habil", "neto_que_llega": 4500000}},   ← de Perfil
-    "creditos": [{"nombre", "entidad", "saldo", "fecha_saldo", "tasa_ea", "cuota", "dia_pago", "descuento_nomina", "buscar"}],
+    "creditos": [{"nombre", "entidad", "saldo", "fecha_saldo", "tasa_ea", "cuota", "dia_pago", "descuento_nomina", "buscar", "cuota_sin_seguros"}],
     "fijos": [{"nombre", "dia", "monto", "tipo": "pago" o "cobro", "buscar": "cómo aparece en el banco"}],
     "apartado": 0,   ← de Perfil
     "reglas": [{"si_aparece", "tipo", "categoria", "subcategoria"}],
@@ -293,7 +293,7 @@ Si hay `cuentas_sin_saldo`, dile que esas no están sumadas y pídele el saldo. 
 
 **¿Puedo mejorar mi tasa? / ¿Me conviene comprar cartera?** Sigue [mejorar-deudas.md](mejorar-deudas.md).
 
-**¿Cuánto tengo? / ¿Cuánto debo? (siempre con su fecha)** Cada saldo va con de dónde sale y a qué fecha, para que el usuario lo pueda comparar con la app de su banco: cuentas → `cuentas[].saldo` "calculado con las alertas hasta el `hasta`, desde el saldo del `desde` (`origen`: extracto o el que confirmaste)"; créditos → `saldo` "según el extracto (o lo que me dijiste) del `fecha_saldo`" y, si `cuotas_desde_saldo` > 0, "≈ `saldo_estimado_hoy` hoy, después de N cuota(s); el exacto está en la app del banco". Si algo está viejo (`viejo`, `saldos_viejos`), dilo y pide el de hoy (paso 8). Nunca des un saldo sin fecha.
+**¿Cuánto tengo? / ¿Cuánto debo? (siempre con su fecha)** Cada saldo va con de dónde sale y a qué fecha, para que el usuario lo pueda comparar con la app de su banco: cuentas → `cuentas[].saldo` "calculado con las alertas hasta el `hasta`, desde el saldo del `desde` (`origen`: extracto o el que confirmaste)"; créditos → `saldo` "según el extracto (o lo que me dijiste) del `fecha_saldo`" y, si `cuotas_desde_saldo` > 0, "≈ `saldo_estimado_hoy` hoy, después de N cuota(s); el exacto está en la app del banco" (si `estimado_con_cuota_total`, di que es aproximado porque la cuota trae seguros; con la columna "Cuota sin seguros" sale más cerca). Si algo está viejo (`viejo`, `saldos_viejos`), dilo y pide el de hoy (paso 8). Nunca des un saldo sin fecha.
 
 **¿Cuánto debo? / ¿A cuál abono? / ¿Cuánto pago de intereses?** `deudas`: cada deuda de mayor a menor tasa con saldo (y su fecha), intereses al mes y cuándo termina, el total, y `consejo` (lo extra va al crédito marcado con `abonar_aqui`; las tarjetas se pagan completas; no abonar extra a la más barata).
 

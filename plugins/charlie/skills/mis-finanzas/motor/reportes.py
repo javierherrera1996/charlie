@@ -32,6 +32,7 @@ def credito(c):
     """Fila de la pestaña Créditos -> crédito con tasa y cuota en números."""
     return {"nombre": c["nombre"], "entidad": c.get("entidad", ""), "saldo": float(c.get("saldo") or 0), "fecha_saldo": c.get("fecha_saldo"),
             "tasa_ea": tasa(c.get("tasa_ea")), "cuota": float(c.get("cuota") or 0), "dia_pago": c.get("dia_pago"),
+            "cuota_sin_seguros": float(c.get("cuota_sin_seguros") or 0),
             "descuento_nomina": bool(c.get("descuento_nomina")), "buscar": c.get("buscar", "")}
 
 
@@ -58,10 +59,11 @@ def saldo_a_hoy(c, hoy):
     except (TypeError, ValueError):
         return {"dias_saldo": None, "saldo_viejo": True, "cuotas_desde_saldo": 0, "saldo_estimado_hoy": round(c["saldo"])}
     cuotas, s, i = cuotas_vencidas(c.get("fecha_saldo"), c.get("dia_pago"), hoy), c["saldo"], D.mv(c["tasa_ea"])
-    if c["cuota"] > 0:
-        for _ in cuotas: s = max(s * (1 + i) - c["cuota"], 0)
-    return {"dias_saldo": dias, "saldo_viejo": dias > 35, "cuotas_desde_saldo": len(cuotas) if c["cuota"] > 0 else 0,
-            "saldo_estimado_hoy": round(s)}
+    abono = c.get("cuota_sin_seguros") or c["cuota"]   # la cuota total suele traer seguros, que no bajan el saldo
+    if abono > 0:
+        for _ in cuotas: s = max(s * (1 + i) - abono, 0)
+    return {"dias_saldo": dias, "saldo_viejo": dias > 35, "cuotas_desde_saldo": len(cuotas) if abono > 0 else 0,
+            "saldo_estimado_hoy": round(s), "estimado_con_cuota_total": bool(cuotas) and not c.get("cuota_sin_seguros")}
 
 
 def lista_deudas(creditos, tarjetas, hoy=None):

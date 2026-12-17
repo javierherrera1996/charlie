@@ -35,6 +35,13 @@ class SaldoCreditos(unittest.TestCase):
         self.assertEqual(r["dias_saldo"], 63)
         self.assertTrue(r["saldo_viejo"])
 
+    def test_cuota_sin_seguros(self):
+        con = reportes.saldo_a_hoy(credito(cuota=600000, cuota_sin_seguros=500000), HOY)
+        sin = reportes.saldo_a_hoy(credito(), HOY)
+        self.assertEqual(con["saldo_estimado_hoy"], sin["saldo_estimado_hoy"])   # los seguros no bajan el saldo
+        self.assertFalse(con["estimado_con_cuota_total"])
+        self.assertTrue(sin["estimado_con_cuota_total"])
+
     def test_saldo_reciente(self):
         r = reportes.saldo_a_hoy(credito(fecha_saldo="2026-12-14"), HOY)
         self.assertEqual((r["cuotas_desde_saldo"], r["saldo_estimado_hoy"], r["saldo_viejo"]), (0, 10000000, False))
