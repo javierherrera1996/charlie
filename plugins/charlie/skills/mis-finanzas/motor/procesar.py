@@ -196,8 +196,10 @@ def main(entrada, salida):
     for x in cfg["cuentas"]:
         for k in ("dia_pago", "dia_corte"):
             if x.get(k) is not None: x[k] = dia_de_pago(x[k])
-    # pestaña Reglas: texto tal como sale en la descripción (no regex), antes de las reglas generales
-    cfg["reglas_personales"] = [[re.escape(r["si_aparece"].strip()), r.get("tipo") or "Gasto", r.get("categoria") or "Otros", r.get("subcategoria") or ""]
+    # pestaña Reglas: texto como sale en la descripción (no regex), antes de las reglas generales. Sin importar espacios,
+    # puntuación, mayúsculas ni tildes: "Mc Donalds" encuentra "MCDONALDS" y "MC DONALD'S" (aprender.patron)
+    import aprender
+    cfg["reglas_personales"] = [[aprender.patron(r["si_aparece"]), r.get("tipo") or "Gasto", r.get("categoria") or "Otros", r.get("subcategoria") or ""]
                                 for r in e.get("reglas", []) if (r.get("si_aparece") or "").strip()] + cfg.get("reglas_personales", [])
     # una regla de Gasto que trae plata (el roomie que paga su parte) resta de ese gasto en vez de contar como ingreso
     cfg["netear_con"] = cfg.get("netear_con", []) + [re.escape(r.get("subcategoria") or r.get("categoria") or "")
@@ -358,6 +360,11 @@ def main(entrada, salida):
         "movimientos": [{k: r.get(k, "") for k in COLUMNAS} for r in sorted(todos, key=lambda r: (r["Fecha"], r["ID"]))],
         "correos_registro": registro_correos(e.get("correos", []), correos, leidos, procesados),
         "por_confirmar": dudosos,
+        # lo que sigue sin saber qué es, agrupado por comercio o destino: una respuesta del usuario = una fila en Reglas
+        "por_etiquetar": aprender.por_etiquetar(todos, 15),
+        # cuántos movimientos clasificó con lo que aprendió de las correcciones del usuario (aprender.py)
+        "aprendido": {"movimientos": sum(1 for r in procesados if r.get("Aprendido")),
+                      "ejemplos": sorted({r["Aprendido"] for r in procesados if r.get("Aprendido")})[:10]},
         "no_leidos": [{"id": cc["id"], "de": cc["from"], "asunto": cc["subject"]} for _, cc in correos
                       if cc["id"] not in leidos and cc["id"] not in descartados and cc["id"] not in con_extraido],
         "lectura": lectura(correos, repetidos),

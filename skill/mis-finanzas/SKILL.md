@@ -172,6 +172,7 @@ Antes de configurar, lee [version-instalada.md](version-instalada.md): cómo pro
    - Resumen con `resumen`, `compromisos_resumen`, `tarjetas` y `deudas`.
    - Suscripciones con `analisis.suscripciones`, conservando por nombre lo que el usuario puso en "¿La usas?" y "Cómo cancelar".
    - Análisis con `analisis`: actualiza los meses que vienen ahí y deja los anteriores como están (así se arma la historia).
+   - **`por_etiquetar`** (lo que sigue en Otros o sin destinatario, agrupado por comercio, de más a menos plata): pregúntale por los 3 primeros en una sola pregunta ("¿Qué es DRAGON ROJO? 2 veces, $250.000"). Con cada respuesta agrega una fila a **Reglas** (Si aparece = `nombre`): desde ahí el motor clasifica solo ese comercio, también lo viejo.
    - Notas: agrega los `descubrimientos` con `nuevo: true` (fecha de hoy, texto, De dónde: motor, Estado: "por confirmar" si trae pregunta o "anotado" si no, y su ID).
 8. Si una cuenta trae `viejo: true` (su saldo confirmado tiene más de 35 días) o `deudas.saldos_viejos` no está vacío, pídele el saldo de hoy, como lo ve en la app de su banco (una sola pregunta para todas las cuentas y créditos). Si te da uno distinto al calculado, actualiza "Saldo confirmado" y "Fecha del saldo" (o "Saldo" y "Fecha del saldo" en Créditos) y dile la diferencia (en cuentas casi siempre es una alerta que no llegó al correo). Los saldos de los **créditos** no se mueven solos: el motor los lleva a hoy con las cuotas que vencieron (`saldo_estimado_hoy`), pero es un estimado.
 9. Si cambiaron Fijos, Créditos, tarjetas o el sueldo, vuelve a sincronizar Calendar.
@@ -249,7 +250,7 @@ En la app de escritorio de Claude (Cowork) créalas tú si puedes; si no, guíal
 ## Cuando el usuario te explica algo
 "Eso fue el mercado", "Carlos es mi roomie y me paga el arriendo", "esa plata fue a mi Nequi":
 - Escribe lo que te dijo en **Categoría manual**, **Tipo manual** o **Tu nota** de esas filas (no encima de Categoría o Tipo) y quita el "❓".
-- Si se va a repetir, agrega una fila a **Reglas** con el texto tal como sale en la Descripción. El motor la aplica antes que las reglas generales. Plata que alguien le devuelve de un gasto compartido va como Gasto de esa categoría, así resta en vez de contar como ingreso ("CARLOS PEREZ" → Gasto / Vivienda / Roomie paga su parte).
+- Si se va a repetir, agrega una fila a **Reglas** con el texto tal como sale en la Descripción (no importan espacios, puntuación, mayúsculas ni tildes). El motor la aplica antes que las reglas generales. Aunque no la agregues, el motor aprende de la Categoría manual: un comercio corregido una vez, o una persona o cuenta corregida dos veces igual, se clasifica solo de ahí en adelante cuando no sepa qué es (`aprendido`). Si dice que un movimiento fue un pago de Fijos o Créditos, pon en Categoría manual el nombre del pago tal como está allí: eso lo da por pagado aunque el monto sea otro. Plata que alguien le devuelve de un gasto compartido va como Gasto de esa categoría, así resta en vez de contar como ingreso ("CARLOS PEREZ" → Gasto / Vivienda / Roomie paga su parte).
 - Si es una cuenta suya que faltaba, agrégala a **Cuentas**: así esos movimientos quedan como Interno.
 - Si es un crédito o un pago fijo nuevo, agrégalo a **Créditos** o **Fijos** y sincroniza Calendar.
 - Si es una meta ("quiero ahorrar $3 M para el viaje de marzo", "quiero bajar la tarjeta a cero en junio"), agrégala a **Metas**: tipo ahorro con la cuenta o bolsillo donde la guarda; tipo deuda con el crédito o la tarjeta y su saldo de hoy como Saldo inicial; si no se puede medir con un saldo, tipo otro. Si no dice dónde guarda la plata, pregúntaselo en una encuesta con sus cuentas.
@@ -307,4 +308,4 @@ Si hay `cuentas_sin_saldo`, dile que esas no están sumadas y pídele el saldo. 
 - Las tasas que encuentres en internet son las publicadas, no una oferta en firme.
 
 ---
-Versión 0.8.2 · 17-dic-2026
+Versión 0.8.3 · 17-dic-2026

@@ -13,6 +13,7 @@ import datetime
 import re
 
 import agente
+import aprender
 
 # Cómo se agrupa cada estado: atencion (hay que mirar) · por_hacer (aún no toca) · listo (ya pasó)
 GRUPO = {"atrasado": "atencion", "vence_pronto": "atencion", "parcial": "atencion", "no_ha_llegado": "atencion",
@@ -50,11 +51,15 @@ def _clave(periodo, nombre):
 
 
 def _coincide(p, mv):
-    """¿Este movimiento es un pago (o cobro) de p? Por el texto 'buscar' y el signo."""
-    if not p.get("buscar") or mv.get("Fuente", "").startswith("Descuento de nómina") or abs(mv["Valor"]) < 1000:
+    """¿Este movimiento es un pago (o cobro) de p? Por el texto 'buscar' o porque el usuario lo confirmó con el nombre de
+    este pago (categoría a mano o regla que aprendió de él, aprender.py), y por el signo. Así, decir "eso fue el inglés"
+    cierra el compromiso aunque la alerta no diga a qué cuenta fue."""
+    if mv.get("Fuente", "").startswith("Descuento de nómina") or abs(mv["Valor"]) < 1000:
         return False
     texto = " ".join(str(mv.get(k) or "") for k in ("Descripción", "Subcategoría", "Tu nota"))
-    if not re.search(p["buscar"], texto, re.I):
+    por_texto = bool(p.get("buscar")) and re.search(p["buscar"], texto, re.I)
+    confirmado = bool(mv.get("Categoría manual") or mv.get("Aprendido")) and any(aprender.es_el_mismo(mv.get(k), p.get("nombre")) for k in ("Subcategoría", "Categoría manual"))
+    if not (por_texto or confirmado):
         return False
     return mv["Valor"] > 0 if p["tipo"] in ENTRA else mv["Valor"] < 0
 
@@ -139,6 +144,18 @@ def lista(movs, pagos, tarjetas=(), suscripciones=(), marcas=None, hoy=None, has
                 cands = [mv for mv in movs if mv.get("Categoría") in agente.CATS_DUDOSAS and not mv.get("Categoría manual")
                          and (mv["Valor"] > 0 if entra else mv["Valor"] < 0) and _iso(ini) <= mv["Fecha"] < _iso(fin)
                          and abs(abs(mv["Valor"]) - esperado) <= 0.02 * esperado and mv.get("ID") not in usados]
+                distinto = False
+                if not cands:
+                    # El monto cambió (p. ej. el curso cobró menos ese mes): una transferencia sin destino y sin clasificar,
+                    # dentro de la ventana y a ±30 % de lo esperado, es probablemente este pago. Se da por pagado y se pide confirmarlo.
+                    otros = [q.get("monto") for q in pagos if q is not p and q.get("monto")]
+                    cands = sorted([mv for mv in movs if mv.get("Categoría") in agente.CATS_DUDOSAS and not mv.get("Categoría manual")
+                                    and (mv["Valor"] > 0 if entra else mv["Valor"] < 0) and _iso(ini) <= mv["Fecha"] < _iso(fin)
+                                    and re.search(r"Transf|Llave|llave", str(mv.get("Descripción", ""))) and mv.get("ID") not in usados
+                                    and abs(abs(mv["Valor"]) - esperado) <= 0.30 * esperado
+                                    and not any(abs(abs(mv["Valor"]) - float(o)) <= 0.02 * float(o) for o in otros)],
+                                   key=lambda mv: abs(abs(mv["Valor"]) - esperado))
+                    distinto = bool(cands)
                 if cands:
                     probable = cands[0]
                     usados.add(probable.get("ID"))
@@ -150,9 +167,11 @@ def lista(movs, pagos, tarjetas=(), suscripciones=(), marcas=None, hoy=None, has
             if probable:
                 est = "recibido_probable" if entra else "pagado_probable"
                 it["deduccion"] = (f"No veo a quién fue, pero el {_dia(probable['Fecha'])} {'entraron' if entra else 'salieron'} "
-                                   f"{_f(abs(probable['Valor']))}, casi igual a lo esperado ({_f(esperado)}). Lo doy por "
+                                   f"{_f(abs(probable['Valor']))}, " + (f"no los {_f(esperado)} de siempre; es la única transferencia parecida. "
+                                   if distinto else f"casi igual a lo esperado ({_f(esperado)}). ") + "Lo doy por "
                                    f"{'recibido' if entra else 'pagado'} hasta que digas lo contrario.")
-            elif pagado and (not esperado or pagado >= 0.85 * esperado):
+            elif pagado and (not esperado or pagado >= 0.85 * esperado or any(mv.get("Categoría manual") for mv in hits)):
+                # lo que el usuario confirmó como este pago lo cierra aunque el monto sea otro (ese mes costó distinto)
                 est = "recibido" if entra else "pagado"
             elif pagado:
                 est = "parcial"

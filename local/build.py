@@ -2,7 +2,8 @@
 import json, re, collections, hashlib, os
 from parse_extractos import todos
 from parse_otros import nu_todos, bancolombia
-from parse_davi import parse as alertas_davi
+import aprender
+from parse_davi import parse as alertas_davi, signo, tc_sin_extracto
 from config import C, BANCO, PRODUCTOS, regex_propio
 import transferencias
 
@@ -51,7 +52,7 @@ REGLAS = [tuple(r) for r in C.get("reglas_personales", [])] + [
     (r"UBER|DIDI|CABIFY|INDRIVE|TRANSMILENIO|TU LLAVE|TERPEL|BIOMAX|EDS |ESTACION DE SERVICIO|PEAJE|TERMINAL|PARQUEADERO|TAXI|PRIMAX|TEXACO|FLIXBUS", "Gasto", "Transporte", ""),
     (r"RAPPI|IFOOD|DOMICILIOS", "Gasto", "Comida", "Domicilios"),
     (r"CARULLA|EXITO|\bD1\b|\bARA\b|OLIMPICA|JUMBO|OXXO|DOLLARCITY|MERCADO|SURTIMAX|FRUVER|AUTO SERVICIO|SUPERMERCADO|PASTELER|PANADER|LICORERA|CIGARRERIA", "Gasto", "Comida", "Mercado y tiendas"),
-    (r"\bREST|RESTAURANTE|\bCAFE\b|\bBAR\b|BURGER|HAMBURGUESA|PIZZA|CREPES|MC DONALD|FRISBY|CORRAL|KFC|SUSHI|WOK|TACO|STARBUCKS|JUAN VALDEZ|TOSTAO|BOLD\*|BOLD SA\*|COCINA|GASTRONOM|PARRILLA|ASADERO|HELADERIA|TST\*|SQ \*", "Gasto", "Comida", "Restaurantes y bares"),
+    (r"\bREST|RESTAURANTE|\bCAFE\b|\bBAR\b|BURGER|HAMBURGUESA|PIZZA|CREPES|MC ?DONALD|FRISBY|CORRAL|KFC|SUSHI|WOK|TACO|STARBUCKS|JUAN VALDEZ|TOSTAO|BOLD\*|BOLD SA\*|COCINA|GASTRONOM|PARRILLA|ASADERO|HELADERIA|TST\*|SQ \*", "Gasto", "Comida", "Restaurantes y bares"),
     (r"CLIC ?AIR|SATENA|AVIANCA|LATAM|\bCOPA\b|UNITED|AMERICAN AIR|IBERIA|RYANAIR|WINGO|JETSMART|AEROVIAS|LIFEMILES|DESPEGAR|EXPEDIA|EDREAMS|AIRBNB|BOOKING|HOSTEL|HOTEL|HILTON|MARRIOTT|Trip\.com|VIATOR|GetYourGuide|HOLAFLY|Cajero Internacional|comercio internacional|Compra Internacional", "Gasto", "Viajes", ""),
     (r"SMART ?FIT|BODYTECH|ENFORMA|GIMNASIO|\bGYM\b|DECATHLON|ASICS|IRONMAN|SPORT", "Gasto", "Deporte", ""),
     (r"UNIVERSIDAD|\bUNIV\b|PONTIFICIA|PLATZI|COURSERA|UDEMY|DUOLINGO|TOEFL|BUSCALIBRE|PANAMERICANA|LIBRER", "Gasto", "Educación", ""),
@@ -123,12 +124,12 @@ def main():
     for x in tc:
         movs.append({**x, "fuente": f"Davivienda TC *{x['cuenta']}"})
     # Alertas posteriores al último extracto (octubre 2026)
-    for a in alertas:
-        if a["producto"].startswith("Cta") and a["fecha"] > fin_ahorros or a["producto"].startswith("Tarjeta") and a["fecha"] > fin_tc:
-            signo = 1 if re.match(r"Abono|Deposito|Compra Reversada|Correccion|Anulaci", a["clase"]) else -1
-            desc = f"{a['clase']} {a['lugar']}".strip()
-            movs.append({"fuente": f"Davivienda {'TC' if a['producto'].startswith('Tarjeta') else 'Ahorros'} *{a['cuenta']} (alerta)",
-                         "cuenta": a["cuenta"], "fecha": a["fecha"], "valor": signo * a["valor"], "desc": desc, "correo": a["id"]})
+    # ...y las compras con tarjeta de antes del corte que el extracto todavía no trae (parse_davi.tc_sin_extracto)
+    nuevas = [a for a in alertas if a["producto"].startswith("Cta") and a["fecha"] > fin_ahorros or a["producto"].startswith("Tarjeta") and a["fecha"] > fin_tc]
+    for a in nuevas + tc_sin_extracto(alertas, tc, fin_tc):
+        desc = f"{a['clase']} {a['lugar']}".strip()
+        movs.append({"fuente": f"Davivienda {'TC' if a['producto'].startswith('Tarjeta') else 'Ahorros'} *{a['cuenta']} (alerta)",
+                     "cuenta": a["cuenta"], "fecha": a["fecha"], "valor": signo(a) * a["valor"], "desc": desc, "correo": a["id"]})
     for x in nu_todos():
         movs.append({**x, "fuente": "Nu TC"})
     for x in (bancolombia() if os.path.exists("data/otros.jsonl") else []):
@@ -192,6 +193,7 @@ def main():
         if p.get("id") and resp and p["id"] not in ov.get("movimientos", {}):
             corto = len(resp) <= 40 and "." not in resp
             ov.setdefault("movimientos", {})[p["id"]] = {"categoria": resp[:1].upper() + resp[1:] if corto else "", "nota": "" if corto else resp}
+    base = {r["ID"]: r["Categoría"] for r in out}   # la categoría antes de las correcciones (aprender.py)
     for r in out:
         o = ov.get("movimientos", {}).get(r["ID"], {})
         r["Categoría manual"] = o.get("categoria", "")
@@ -200,6 +202,10 @@ def main():
             r["Categoría"], r["Subcategoría"] = r["Categoría manual"], o.get("subcategoria", "Clasificado a mano")
             if o.get("tipo"): r["Tipo"] = o["tipo"]
             elif re.search(r"entre mis cuentas|traslado|mis cuentas", r["Categoría manual"], re.I): r["Tipo"] = "Interno"
+    # Lo que corregiste o etiquetaste por comercio se vuelve regla para lo que el sistema no supo clasificar (aprender.py)
+    etiquetadas = json.load(open("data/reglas_etiquetadas.json")) if os.path.exists("data/reglas_etiquetadas.json") else {}
+    aprender.propios(C.get("nombre_en_bancos", []))   # el nombre del usuario en la alerta nunca es el comercio
+    aprender.aprender(out, base, etiquetadas, guardar="data/reglas_aprendidas.json")
     json.dump(out, open("data/movimientos.json", "w"), ensure_ascii=False, indent=0)
     return out
 

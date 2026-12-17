@@ -9,7 +9,7 @@ RAIZ = os.path.dirname(AQUI)
 LOCAL = os.path.join(RAIZ, "local")   # de aquí salen los módulos del motor (los mismos de la versión para tu computador)
 SKILL = os.path.join(AQUI, "mis-finanzas")
 # solo Python estándar: nada de Google, PDFs ni red (el entorno de Claude no instala paquetes)
-MODULOS = ["agente", "avisos", "build", "compromisos", "config", "cuentas", "deudas", "parse_creditos", "parse_davi", "parse_extractos", "parse_otros",
+MODULOS = ["agente", "aprender", "avisos", "build", "compromisos", "config", "cuentas", "deudas", "parse_creditos", "parse_davi", "parse_extractos", "parse_otros",
            "tarjetas", "transferencias"]
 
 

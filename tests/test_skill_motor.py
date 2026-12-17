@@ -190,6 +190,15 @@ class MotorSkill(unittest.TestCase):
             self.assertIn(m["ID"], reg[m["Correo"]]["Movimientos"])
         self.assertEqual(next(m for m in s["nuevos"] if m["Correo"] == "n1")["Valor"], -30000)
 
+    def test_reglas_escritas_a_mano_y_lo_que_falta_etiquetar(self):
+        # la pestaña Reglas la llena una persona: minúsculas, tildes y guiones no deben impedir que se aplique
+        s = self.correr({"config": CONFIG, "correos": correos(),
+                         "reglas": [{"si_aparece": "éxito calle-80", "tipo": "Gasto", "categoria": "Mercado", "subcategoria": ""}]})
+        exito = next(m for m in s["nuevos"] if "EXITO" in m["Descripción"])
+        self.assertEqual(exito["Categoría"], "Mercado")
+        self.assertIsInstance(s["por_etiquetar"], list)
+        self.assertIn("movimientos", s["aprendido"])
+
     def test_reclasificar_todo_conserva_tus_correcciones(self):
         primera = self.correr({"config": CONFIG, "correos": correos()})
         exito = next(m for m in primera["nuevos"] if "EXITO" in m["Descripción"])

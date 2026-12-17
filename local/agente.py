@@ -149,7 +149,7 @@ def tarjeta_davivienda(movs):
                 f_ = datetime.date(int(y), MES3[mo], int(d))
                 if c0 < f_ <= c0 + datetime.timedelta(days=30): limite = f_; break
         total = float(pt.group(1).replace(",", ""))
-        creditos = sum(m["Valor"] for m in movs if m["Fuente"].startswith("Davivienda TC") and m["Fecha"] > corte and m["Valor"] > 0)
+        creditos = sum(m["Valor"] for m in movs if m["Fuente"].startswith("Davivienda TC") and (m["Fecha"] > corte or m["Fuente"].endswith("(alerta)")) and m["Valor"] > 0)   # alerta antes del corte = el extracto aún no la trae (build.tc_sin_extracto)
         pagado = sum(-m["Valor"] for m in movs if re.search(r"Pago Tarj|Pago Tarjeta de Credito", m["Descripción"]) and m["Fecha"] > corte)
         return {"corte": corte, "limite": limite, "pago_total": total, "creditos_despues": creditos,
                 "a_pagar": max(0, total - creditos - pagado), "pagado_despues": pagado}

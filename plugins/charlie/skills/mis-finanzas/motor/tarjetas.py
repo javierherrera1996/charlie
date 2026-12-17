@@ -16,7 +16,7 @@ def _davivienda(movs, hoy):
     tc = agente.tarjeta_davivienda(movs)
     if not tc: return None
     corte = datetime.date.fromisoformat(tc["corte"])
-    compras_l = [m for m in movs if m["Fuente"].startswith("Davivienda TC") and m["Fecha"] > tc["corte"] and m["Valor"] < 0]
+    compras_l = [m for m in movs if m["Fuente"].startswith("Davivienda TC") and (m["Fecha"] > tc["corte"] or m["Fuente"].endswith("(alerta)")) and m["Valor"] < 0]   # alerta antes del corte = el extracto aún no la trae (build.tc_sin_extracto)
     compras = -sum(m["Valor"] for m in compras_l)
     facturado = tc["pago_total"] - tc["creditos_despues"]            # lo del último extracto, ya con devoluciones
     exceso = max(0, tc["pagado_despues"] - facturado)                 # si pagaste más que el extracto, abona a lo nuevo
