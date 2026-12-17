@@ -1,0 +1,27 @@
+name: Pruebas
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]   # 3.9 = el Python que trae el Mac
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Dependencias de la versión para computador
+        run: pip install -r local/requirements.txt
+      - name: Pruebas (con "hoy" fijo en 24-nov-2026)
+        env:
+          CHARLIE_HOY: "2026-11-24"
+        run: python -m unittest discover -s tests
