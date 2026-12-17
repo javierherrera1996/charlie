@@ -173,7 +173,7 @@ Antes de configurar, lee [version-instalada.md](version-instalada.md): cómo pro
    - Suscripciones con `analisis.suscripciones`, conservando por nombre lo que el usuario puso en "¿La usas?" y "Cómo cancelar".
    - Análisis con `analisis`: actualiza los meses que vienen ahí y deja los anteriores como están (así se arma la historia).
    - Notas: agrega los `descubrimientos` con `nuevo: true` (fecha de hoy, texto, De dónde: motor, Estado: "por confirmar" si trae pregunta o "anotado" si no, y su ID).
-8. Si un saldo confirmado tiene más de 35 días, pídele el de hoy (una sola pregunta para todas las cuentas). Si te da uno distinto al calculado, actualiza "Saldo confirmado" y "Fecha del saldo" y dile la diferencia (casi siempre es una alerta que no llegó al correo). Los saldos de los **créditos** no se mueven solos: pídele el de hoy cada 3 meses.
+8. Si una cuenta trae `viejo: true` (su saldo confirmado tiene más de 35 días) o `deudas.saldos_viejos` no está vacío, pídele el saldo de hoy, como lo ve en la app de su banco (una sola pregunta para todas las cuentas y créditos). Si te da uno distinto al calculado, actualiza "Saldo confirmado" y "Fecha del saldo" (o "Saldo" y "Fecha del saldo" en Créditos) y dile la diferencia (en cuentas casi siempre es una alerta que no llegó al correo). Los saldos de los **créditos** no se mueven solos: el motor los lleva a hoy con las cuotas que vencieron (`saldo_estimado_hoy`), pero es un estimado.
 9. Si cambiaron Fijos, Créditos, tarjetas o el sueldo, vuelve a sincronizar Calendar.
 9a. **Tablero** (si Perfil tiene "Tablero"): sigue "Tu tablero → En cada actualización".
 9b. **Avisos** (el asesor escribe solo cuando hay algo nuevo o urgente). El motor ya decidió en `avisos`; no lo recalcules:
@@ -293,7 +293,9 @@ Si hay `cuentas_sin_saldo`, dile que esas no están sumadas y pídele el saldo. 
 
 **¿Puedo mejorar mi tasa? / ¿Me conviene comprar cartera?** Sigue [mejorar-deudas.md](mejorar-deudas.md).
 
-**¿Cuánto debo? / ¿A cuál abono? / ¿Cuánto pago de intereses?** `deudas`: cada deuda de mayor a menor tasa con saldo, intereses al mes y cuándo termina, el total, y `consejo` (lo extra va al crédito marcado con `abonar_aqui`; las tarjetas se pagan completas; no abonar extra a la más barata).
+**¿Cuánto tengo? / ¿Cuánto debo? (siempre con su fecha)** Cada saldo va con de dónde sale y a qué fecha, para que el usuario lo pueda comparar con la app de su banco: cuentas → `cuentas[].saldo` "calculado con las alertas hasta el `hasta`, desde el saldo del `desde` (`origen`: extracto o el que confirmaste)"; créditos → `saldo` "según el extracto (o lo que me dijiste) del `fecha_saldo`" y, si `cuotas_desde_saldo` > 0, "≈ `saldo_estimado_hoy` hoy, después de N cuota(s); el exacto está en la app del banco". Si algo está viejo (`viejo`, `saldos_viejos`), dilo y pide el de hoy (paso 8). Nunca des un saldo sin fecha.
+
+**¿Cuánto debo? / ¿A cuál abono? / ¿Cuánto pago de intereses?** `deudas`: cada deuda de mayor a menor tasa con saldo (y su fecha), intereses al mes y cuándo termina, el total, y `consejo` (lo extra va al crédito marcado con `abonar_aqui`; las tarjetas se pagan completas; no abonar extra a la más barata).
 
 **¿Qué me toca pagar? / ¿Ya pagué X?** `compromisos`: primero lo que pide atención (atrasado, vence pronto, parcial, sin datos), después lo pendiente, cada uno con cuánto falta y cómo lo sabes (`prueba`). Cierra con `compromisos_resumen.falta_pagar_este_mes`. Los `pagado_probable` pregúntalos en una encuesta ("El 21-nov salieron $672.000 sin nombre: ¿fue el inglés?" Sí · No): si dice que sí, ponle Categoría manual a ese movimiento y una Regla con su descripción; si dice que no, márcalo en Tu marca como pendiente. Un atrasado no se borra hasta que aparezca el pago o lo marque.
 
@@ -305,4 +307,4 @@ Si hay `cuentas_sin_saldo`, dile que esas no están sumadas y pídele el saldo. 
 - Las tasas que encuentres en internet son las publicadas, no una oferta en firme.
 
 ---
-Versión 0.8.1 · 8-dic-2026
+Versión 0.8.2 · 17-dic-2026

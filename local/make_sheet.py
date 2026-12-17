@@ -4,6 +4,9 @@ from googleapiclient.discovery import build
 from auth import get_creds
 from fetch_util import call
 from config import C, DAVI, SUELDO
+import rehacer_hoja
+
+_CANDADO = rehacer_hoja.tomar_candado("data/.make_sheet.lock")   # una sola reconstrucción del Sheet a la vez (ver rehacer_hoja.py)
 
 TITULO = "Finanzas Personales"
 ID_FILE = "data/sheet_id.txt"
@@ -21,12 +24,8 @@ TABS = ["Tablero", "Calendario de pagos", "Suscripciones", "Proyección deudas",
 if os.path.exists(ID_FILE):
     sid = open(ID_FILE).read().strip()
     meta = call(svc.spreadsheets().get(spreadsheetId=sid))
-    reqs = [{"addSheet": {"properties": {"title": "tmp"}}}] + [{"deleteSheet": {"sheetId": s["properties"]["sheetId"]}} for s in meta["sheets"]]
-    call(svc.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": reqs}))
-    call(svc.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": [{"addSheet": {"properties": {"title": t}}} for t in TABS]}))
-    meta = call(svc.spreadsheets().get(spreadsheetId=sid))
-    tmp = [s for s in meta["sheets"] if s["properties"]["title"] == "tmp"][0]["properties"]["sheetId"]
-    call(svc.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": [{"deleteSheet": {"sheetId": tmp}}]}))
+    # todo en UN batchUpdate (atómico): o queda el Sheet nuevo o queda igual; nunca una "tmp" huérfana (ver rehacer_hoja.py)
+    call(svc.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": rehacer_hoja.pedidos(meta["sheets"], TABS)}))
 else:
     body = {"properties": {"title": TITULO, "timeZone": "America/Bogota"}, "sheets": [{"properties": {"title": t}} for t in TABS]}
     sid = call(svc.spreadsheets().create(body=body))["spreadsheetId"]

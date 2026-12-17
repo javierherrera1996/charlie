@@ -1,6 +1,6 @@
 """Deudas, recordatorios de Calendar e informe semanal de la skill: lo mismo que deudas.py, calendario.py e informe_semanal.py
 de la versión instalada, pero sin Google. El motor arma los eventos y el texto; Claude los crea y lo manda con sus conectores."""
-import datetime, re, unicodedata
+import calendar, datetime, re, unicodedata
 import deudas as D
 
 ANTES = [3 * 1440 - 540, 1440 - 540]   # como calendario.py: 3 días y 1 día antes, a las 9:00 a. m. (eventos de todo el día)
@@ -35,14 +35,45 @@ def credito(c):
             "descuento_nomina": bool(c.get("descuento_nomina")), "buscar": c.get("buscar", "")}
 
 
-def lista_deudas(creditos, tarjetas):
-    """Todas las deudas de mayor a menor tasa, intereses al mes, cuándo terminan y dónde abonar (el crédito más caro)."""
-    out = []
+def cuotas_vencidas(fecha_saldo, dia_pago, hoy):
+    """Fechas de pago de la cuota después del día del saldo y hasta hoy (incluido). [] si falta el día de pago o la fecha."""
+    try:
+        dia, desde = int(str(dia_pago).strip()), datetime.date.fromisoformat(str(fecha_saldo)[:10])
+    except (TypeError, ValueError):
+        return []
+    out, y, m = [], desde.year, desde.month
+    while (y, m) <= (hoy.year, hoy.month):
+        x = datetime.date(y, m, min(max(dia, 1), calendar.monthrange(y, m)[1]))
+        if desde < x <= hoy: out.append(x)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def saldo_a_hoy(c, hoy):
+    """El saldo de la pestaña Créditos (último extracto o lo que dijo el usuario) llevado a hoy: por cada cuota que venció
+    después de esa fecha suman los intereses del mes y resta la cuota. Es un estimado (la cuota suele incluir seguros y el
+    banco cobra intereses por días): la app del banco tiene el exacto. viejo = el saldo tiene más de 35 días."""
+    try:
+        dias = (hoy - datetime.date.fromisoformat(str(c.get("fecha_saldo"))[:10])).days
+    except (TypeError, ValueError):
+        return {"dias_saldo": None, "saldo_viejo": True, "cuotas_desde_saldo": 0, "saldo_estimado_hoy": round(c["saldo"])}
+    cuotas, s, i = cuotas_vencidas(c.get("fecha_saldo"), c.get("dia_pago"), hoy), c["saldo"], D.mv(c["tasa_ea"])
+    if c["cuota"] > 0:
+        for _ in cuotas: s = max(s * (1 + i) - c["cuota"], 0)
+    return {"dias_saldo": dias, "saldo_viejo": dias > 35, "cuotas_desde_saldo": len(cuotas) if c["cuota"] > 0 else 0,
+            "saldo_estimado_hoy": round(s)}
+
+
+def lista_deudas(creditos, tarjetas, hoy=None):
+    """Todas las deudas de mayor a menor tasa, intereses al mes, cuándo terminan y dónde abonar (el crédito más caro).
+    Cada crédito lleva además su saldo llevado a hoy (saldo_a_hoy): el "saldo" sigue siendo el del extracto, con su fecha."""
+    out, hoy = [], hoy or datetime.date.today()
     for c in creditos:
         if c["saldo"] <= 0: continue
         n = D._meses(c["saldo"], c["tasa_ea"], c["cuota"])
-        out.append({"nombre": c["nombre"], "tipo": "crédito", "saldo": round(c["saldo"]), "fecha_saldo": c["fecha_saldo"], "tasa_ea": c["tasa_ea"],
-                    "interes_mes": round(c["saldo"] * D.mv(c["tasa_ea"])), "cuota": round(c["cuota"]), "meses": n, "nomina": c["descuento_nomina"]})
+        out.append(dict({"nombre": c["nombre"], "tipo": "crédito", "saldo": round(c["saldo"]), "fecha_saldo": c["fecha_saldo"], "tasa_ea": c["tasa_ea"],
+                         "interes_mes": round(c["saldo"] * D.mv(c["tasa_ea"])), "cuota": round(c["cuota"]), "meses": n,
+                         "nomina": c["descuento_nomina"]}, **saldo_a_hoy(c, hoy)))
     for t in tarjetas:
         if t.get("deuda") is None: continue
         out.append({"nombre": t["nombre"], "tipo": "tarjeta", "saldo": t["deuda"], "tasa_ea": t.get("tasa_ea") or TASA_TARJETA,
@@ -52,7 +83,9 @@ def lista_deudas(creditos, tarjetas):
     cr = [x for x in out if x["tipo"] == "crédito"]
     if cr: cr[0]["abonar_aqui"] = True   # las tarjetas se pagan completas, no se "abonan"
     r = D.resumen(out)
-    return {"deudas": out, "total_creditos": round(r["total"]), "intereses_mes": round(r["interes_mes"]), "consejo": r["consejo"]}
+    return {"deudas": out, "total_creditos": round(r["total"]), "intereses_mes": round(r["interes_mes"]), "consejo": r["consejo"],
+            "total_creditos_estimado_hoy": sum(x["saldo_estimado_hoy"] for x in cr),
+            "saldos_viejos": [x["nombre"] for x in cr if x["saldo_viejo"]]}
 
 
 def _cuota(saldo, ea, n):
@@ -537,7 +570,10 @@ def informe(est, res, deu, proximos, dudosos, hoy):
         for x in deu["deudas"]:
             t = f"{x['tasa_ea']:.2%}".replace(".", ",") + (" (supuesta)" if x.get("tasa_supuesta") else "")
             if x["tipo"] == "crédito":
-                L.append(f"• {'👉 ' if x.get('abonar_aqui') else ''}{x['nombre']}  {f(x['saldo'])}  {t} E.A.  intereses ≈ {f(x['interes_mes'])}/mes"
+                hoy_txt = (" (≈ " + f(x["saldo_estimado_hoy"]) + " hoy, tras " + str(x["cuotas_desde_saldo"]) + " cuota"
+                           + ("s" if x["cuotas_desde_saldo"] > 1 else "") + ")") if x.get("cuotas_desde_saldo") else ""
+                fecha_txt = (" al " + d(x["fecha_saldo"])) if x.get("fecha_saldo") else ""
+                L.append(f"• {'👉 ' if x.get('abonar_aqui') else ''}{x['nombre']}  {f(x['saldo'])}{fecha_txt}{hoy_txt}  {t} E.A.  intereses ≈ {f(x['interes_mes'])}/mes"
                          + (f"  termina en {x['meses']} meses" if x["meses"] else ""))
             else:
                 L.append(f"• 💳 {x['nombre']}  debes {f(x['saldo'])}" + (f", vence el {d(x['vence'])}" if x.get("vence") else "")

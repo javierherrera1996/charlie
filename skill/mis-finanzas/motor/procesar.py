@@ -362,7 +362,7 @@ def main(entrada, salida):
                       if cc["id"] not in leidos and cc["id"] not in descartados and cc["id"] not in con_extraido],
         "lectura": lectura(correos, repetidos),
         "productos_vistos": productos_vistos(nuevos),
-        "cuentas": [{k: f.get(k) for k in ("nombre", "tipo", "saldo", "desde", "origen", "hasta")} for f in c["cuentas"]],
+        "cuentas": [{k: f.get(k) for k in ("nombre", "tipo", "saldo", "desde", "origen", "hasta", "viejo")} for f in c["cuentas"]],
         "tarjetas": tarjetas,
         "resumen": {
             "hoy": hoy.isoformat(), "alertas_hasta": max([r["Fecha"] for r in todos] or [""]),
@@ -382,7 +382,7 @@ def main(entrada, salida):
         },
     }
     # deudas, próximos pagos, eventos de Calendar e informe del lunes
-    deu = reportes.lista_deudas(creditos, tarjetas)
+    deu = reportes.lista_deudas(creditos, tarjetas, hoy)
     proximos = [{"nombre": p["nombre"].lstrip("💰🏦💳🔁 "), "fecha": p["fecha"].isoformat(), "monto": round(p["monto"]) if p.get("monto") else None,
                  "pagado": bool(p["pagado"]), "automatico": bool(p.get("automatico")), "tipo": p.get("tipo", "")}
                 for p in est["proximos"] if p["fecha"] >= hoy - datetime.timedelta(days=3)]

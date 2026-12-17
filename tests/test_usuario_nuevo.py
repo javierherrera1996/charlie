@@ -50,7 +50,7 @@ class Google:
             return {"spreadsheetId": "hoja-falsa"}
         if r == ("spreadsheets", "batchUpdate"):
             for q in cuerpo.get("requests", []):
-                if "addSheet" in q: P[q["addSheet"]["properties"]["title"]] = len(P) + 100
+                if "addSheet" in q: P[q["addSheet"]["properties"]["title"]] = q["addSheet"]["properties"].get("sheetId", max(list(P.values()) + [0]) + 100)
                 if "deleteSheet" in q: [P.pop(t) for t, i in list(P.items()) if i == q["deleteSheet"]["sheetId"]]
             return {"replies": []}
         if r == ("spreadsheets", "get"): return {"sheets": [{"properties": {"title": t, "sheetId": i}} for t, i in P.items()]}
